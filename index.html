@@ -1,47 +1,1662 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Lab App</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-font-family: system-ui, -apple-system, sans-serif;
-background: #0f172a;
-color: #f8fafc;
-min-height: 100vh;
-display: flex;
-align-items: center;
-justify-content: center;
-padding: 20px;
-}
-.card {
-background: #1e293b;
-border-radius: 16px;
-padding: 28px;
-max-width: 480px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Science &amp; Math Lab + My HTML Vault — Suraj Coaching Centre</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090e1a;
+      color: #f8fafc;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    #stage-canvas-wrap {
+position: relative;
 width: 100%;
-text-align: center;
-box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-}
-h1 { font-size: 1.5rem; margin-bottom: 10px; }
-p { color: #cbd5e1; line-height: 1.5; margin-bottom: 20px; }
-button {
-background: #38bdf8;
-color: #0f172a;
-border: none;
-border-radius: 10px;
-padding: 12px 20px;
-font-size: 1rem;
-font-weight: 600;
-cursor: pointer;
-}
-</style>
+height: 56vh;
+min-height: 360px;
+max-height: 540px;
+flex: 0 0 auto;
+overflow: hidden;
+background: #090e1a;
+    }
+    @media (min-width: 1024px) {
+      #stage-canvas-wrap {
+        height: 100%;
+        max-height: none;
+        flex: 1 1 auto;
+      }
+    }
+    #stage-canvas-wrap canvas {
+      display: block !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 360px;
+      outline: none;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    #fallback-2d-canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; }
+    #labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 8;
+    }
+    .callout-pill {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.75);
+      color: #f8fafc;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.15s ease;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090e1a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
 </head>
-<body>
-<h1>3D Lab App</h1>
-Ready to run without a Service Worker 404 error.
-<button onclick="document.getElementById('status').textContent = 'App is working!'">Test App</button>
+<body class="min-h-screen flex flex-col bg-[#090e1a] text-slate-100">
+
+  <!-- TOP HEADER & MODE SWITCHER -->
+  <header class="sticky top-0 z-30 bg-[#111827]/95 backdrop-blur border-b border-slate-800 px-3 sm:px-5 py-2.5">
+    <div class="max-w-[1600px] mx-auto flex flex-col gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-emerald-400 flex items-center justify-center font-extrabold text-slate-950 shadow-lg shadow-sky-500/20">
+            3D
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">3D Science &amp; Math Lab — Suraj Coaching Centre</h1>
+              <span class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                Class 8–12
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium truncate">Unified 3D Synthesizer, 17 Built-In Labs &amp; Persistent My HTML Vault</p>
+          </div>
+        </div>
+
+        <!-- Top-Level Mode Switcher & Quick Actions -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="flex items-center bg-[#090e1a] border border-slate-800 rounded-xl p-1" id="mode-switcher">
+            <button id="mode-lab" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-400 text-slate-950 transition">
+              3D Science &amp; Math Lab
+            </button>
+            <button id="mode-vault" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-emerald-300 hover:text-emerald-200 transition flex items-center gap-1.5">
+              <span>My HTML Vault</span>
+              <span id="hdr-vault-badge" class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px]">0</span>
+            </button>
+          </div>
+
+          <button id="btn-import-device" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">
+            Import HTML from Device
+          </button>
+          <button id="btn-save-topic-vault" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+            Save to This App
+          </button>
+        </div>
+      </div>
+
+      <!-- Subject Tabs (Lab Mode) + Class Filter Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1 bg-[#090e1a] border border-slate-800 rounded-xl p-1" id="subject-tabs">
+          <button data-subject="Physics" type="button" class="subj-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition">Physics</button>
+          <button data-subject="Chemistry" type="button" class="subj-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Chemistry</button>
+          <button data-subject="Biology" type="button" class="subj-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Biology</button>
+          <button data-subject="Mathematics" type="button" class="subj-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Mathematics</button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] font-semibold text-slate-400 hidden sm:inline">Class:</span>
+          <div class="flex items-center bg-[#090e1a] border border-slate-800 rounded-xl p-1 text-xs" id="class-filter-bar">
+            <button data-class="all" type="button" class="class-btn px-2 py-0.5 rounded-lg font-bold bg-indigo-500 text-white transition">All</button>
+            <button data-class="8" type="button" class="class-btn px-2 py-0.5 rounded-lg font-semibold text-slate-400 hover:text-white transition">8</button>
+            <button data-class="9" type="button" class="class-btn px-2 py-0.5 rounded-lg font-semibold text-slate-400 hover:text-white transition">9</button>
+            <button data-class="10" type="button" class="class-btn px-2 py-0.5 rounded-lg font-semibold text-slate-400 hover:text-white transition">10</button>
+            <button data-class="11" type="button" class="class-btn px-2 py-0.5 rounded-lg font-semibold text-slate-400 hover:text-white transition">11</button>
+            <button data-class="12" type="button" class="class-btn px-2 py-0.5 rounded-lg font-semibold text-slate-400 hover:text-white transition">12</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagnostic Status Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#090e1a]/90 border border-slate-800/80 rounded-xl px-3 py-1">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span id="status-engine" class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 font-semibold">Engine: Initializing...</span>
+          <span id="status-storage" class="px-2 py-0.5 rounded-md bg-slate-800 text-emerald-300 font-semibold">Vault: Checking...</span>
+          <span id="status-error" class="text-rose-300 font-medium truncate"></span>
+        </div>
+        <div class="text-slate-400 hidden sm:block">Drag: Orbit • Right-Drag/2-Finger: Pan • Scroll/Pinch: Zoom</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MODE 1: 3D SCIENCE & MATH LAB + ANY-TOPIC SYNTHESIZER               -->
+  <!-- ===================================================================== -->
+  <main id="lab-view" class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex flex-col gap-3">
+    <!-- On-Demand Any-Topic 3D Synthesizer Bar -->
+    <div class="bg-[#111827] border border-slate-800 rounded-2xl p-2.5 flex flex-col md:flex-row items-stretch md:items-center gap-2">
+      <div class="flex-1 flex items-center gap-2 bg-[#090e1a] border border-slate-700/80 rounded-xl px-3 py-2 focus-within:border-sky-400">
+        <span class="text-sky-400 text-sm font-bold">3D</span>
+        <input id="gen-topic-input" type="text" placeholder="Type ANY Class 8–12 topic (Heart Chamber, Eye, Neuron, Nephron, Leaf, Solenoid, Prism, Lens, Benzene, Surface)..." class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none" />
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="gen-class-select" class="bg-[#090e1a] border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-200">
+          <option value="8">Class 8</option>
+          <option value="9">Class 9</option>
+          <option value="10" selected>Class 10</option>
+          <option value="11">Class 11</option>
+          <option value="12">Class 12</option>
+        </select>
+        <select id="gen-subject-select" class="bg-[#090e1a] border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-200">
+          <option value="Physics">Physics</option>
+          <option value="Chemistry">Chemistry</option>
+          <option value="Biology" selected>Biology</option>
+          <option value="Mathematics">Mathematics</option>
+        </select>
+        <button id="btn-generate-topic" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-sky-400 to-indigo-400 hover:from-sky-300 hover:to-indigo-300 text-slate-950 transition whitespace-nowrap">
+          Generate 3D
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 flex-1">
+      <!-- Left: 17 Built-In + Generated Topics -->
+      <aside class="lg:col-span-3 flex flex-col bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden lg:h-[calc(100vh-248px)]">
+        <div class="px-3 py-2.5 bg-[#090e1a]/75 border-b border-slate-800 flex items-center justify-between">
+          <span id="sidebar-subject-heading" class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Physics Topics</span>
+          <span id="sidebar-topic-count" class="text-[11px] font-mono text-slate-400">0</span>
+        </div>
+        <div id="lab-topic-list" class="flex-1 overflow-y-auto p-2.5 space-y-2 max-h-60 lg:max-h-none"></div>
+      </aside>
+
+      <!-- Center: Mobile-Safe 3D Viewport -->
+      <div class="lg:col-span-6 flex flex-col bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden min-h-[430px] lg:h-[calc(100vh-248px)]">
+        <div class="px-3.5 py-2 bg-[#090e1a]/85 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="lab-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300">Physics</span>
+              <span id="lab-class-tag" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Class 8/9/11</span>
+              <span id="lab-archetype" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300">Orbital</span>
+            </div>
+            <h2 id="lab-title" class="text-sm sm:text-base font-extrabold text-white truncate">Solar System &amp; Kepler's Orbits</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            <button id="btn-lab-play" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950">Pause</button>
+            <button id="btn-lab-autoorbit" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300">Auto-Orbit</button>
+            <button id="btn-lab-labels" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-sky-300">Labels</button>
+            <button id="btn-lab-reset" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-200">Reset</button>
+          </div>
+        </div>
+
+        <div id="stage-canvas-wrap" class="w-full bg-[#090e1a] overflow-hidden select-none">
+          <div id="labels-layer"></div>
+          <div id="lab-hud" class="absolute top-3 left-3 z-10 bg-[#111827]/90 border border-slate-800 rounded-xl px-3 py-2 text-[11px] text-slate-200 pointer-events-none max-w-[88%] leading-snug">
+            Loading 3D Engine...
+          </div>
+          <canvas id="fallback-2d-canvas" class="hidden w-full h-full"></canvas>
+        </div>
+      </div>
+
+      <!-- Right: Parameters, Formulas & Notes -->
+      <aside class="lg:col-span-3 flex flex-col bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden lg:h-[calc(100vh-248px)]">
+        <div class="px-3 py-2.5 bg-[#090e1a]/75 border-b border-slate-800 text-xs font-extrabold uppercase tracking-wider text-sky-400">
+          Parameters &amp; Study Notes
+        </div>
+        <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
+          <div id="lab-controls" class="space-y-2.5"></div>
+          <div class="bg-[#090e1a]/80 border border-slate-800 rounded-xl p-3 space-y-1">
+            <div class="text-[10px] font-bold uppercase text-emerald-400">Concept Overview</div>
+            <p id="lab-summary" class="text-xs text-slate-300 leading-relaxed"></p>
+          </div>
+          <div class="bg-[#090e1a]/80 border border-slate-800 rounded-xl p-3 space-y-1">
+            <div class="text-[10px] font-bold uppercase text-amber-400">Key Formulas</div>
+            <ul id="lab-formulas" class="space-y-1 text-xs font-mono text-amber-200"></ul>
+          </div>
+          <div class="bg-[#090e1a]/80 border border-slate-800 rounded-xl p-3 space-y-1">
+            <div class="text-[10px] font-bold uppercase text-indigo-400">Board &amp; Competitive Notes</div>
+            <p id="lab-notes" class="text-xs text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODE 2: PERSISTENT MY HTML VAULT (IMPORT, RUN, EDIT, DUPLICATE, JSON) -->
+  <!-- ===================================================================== -->
+  <section id="vault-view" class="hidden flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+    <aside class="lg:col-span-4 flex flex-col bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden lg:h-[calc(100vh-192px)]">
+      <div class="p-3 border-b border-slate-800 bg-[#090e1a]/70 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">My HTML Vault</h2>
+          <span id="vault-list-count" class="text-[11px] font-mono text-slate-400">0 files</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <select id="vault-import-class" class="bg-[#111827] border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-white">
+            <option value="8">Class 8</option>
+            <option value="9">Class 9</option>
+            <option value="10" selected>Class 10</option>
+            <option value="11">Class 11</option>
+            <option value="12">Class 12</option>
+          </select>
+          <select id="vault-import-subject" class="bg-[#111827] border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-white">
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Biology" selected>Biology</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+
+        <div id="vault-dropzone" class="p-3 rounded-xl border-2 border-dashed border-emerald-500/45 bg-[#111827]/70 hover:border-emerald-400 transition text-center space-y-1.5">
+          <div class="text-xs font-extrabold text-emerald-300">Drag &amp; Drop .html / .htm Files Here</div>
+          <div class="text-[11px] text-slate-400">IndexedDB with automatic localStorage fallback</div>
+          <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+            <input id="vault-file-input" type="file" accept=".html,.htm,text/html" multiple class="hidden" />
+            <button id="btn-vault-pick" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+              Import HTML from Device
+            </button>
+            <button id="btn-vault-new" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">
+              + New / Paste
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <input id="vault-search" type="text" placeholder="Filter saved HTML..." class="flex-1 min-w-[110px] bg-[#111827] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          <button id="btn-vault-backup" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300">JSON ↓</button>
+          <input id="vault-restore-input" type="file" accept=".json,application/json" class="hidden" />
+          <button id="btn-vault-restore" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300">JSON ↑</button>
+        </div>
+      </div>
+
+      <div id="vault-items-list" class="flex-1 overflow-y-auto p-2.5 space-y-2 max-h-64 lg:max-h-none"></div>
+    </aside>
+
+    <!-- Vault Runner + Inline Editor -->
+    <div class="lg:col-span-8 flex flex-col bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden min-h-[440px] lg:h-[calc(100vh-192px)]">
+      <div class="px-3.5 py-2.5 bg-[#090e1a]/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="vault-active-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">No File</span>
+            <span id="vault-runner-mode" class="text-[11px] text-slate-400 truncate">Sandboxed Runner</span>
+          </div>
+          <h3 id="vault-active-title" class="text-sm sm:text-base font-extrabold text-white truncate">Select or Import an HTML Simulation</h3>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-vault-run" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">Run</button>
+          <button id="btn-vault-edit" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white transition">Edit</button>
+          <button id="btn-vault-duplicate" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Duplicate</button>
+          <button id="btn-vault-export" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 transition">Export .HTML</button>
+          <button id="btn-vault-delete" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-900/75 hover:bg-rose-700 text-rose-100 transition">Delete</button>
+        </div>
+      </div>
+
+      <!-- Inline Editor Panel -->
+      <div id="vault-editor-panel" class="hidden flex-col border-b border-slate-800 bg-[#090e1a] p-3 space-y-2">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="vault-edit-title" type="text" placeholder="Simulation title" class="sm:col-span-2 bg-[#111827] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <input id="vault-edit-filename" type="text" placeholder="simulation.html" class="bg-[#111827] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200" />
+          <div class="flex gap-1.5">
+            <select id="vault-edit-class" class="flex-1 bg-[#111827] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+              <option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
+            </select>
+            <select id="vault-edit-subject" class="flex-1 bg-[#111827] border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+              <option value="Physics">Physics</option><option value="Chemistry">Chemistry</option><option value="Biology">Biology</option><option value="Mathematics">Mathematics</option><option value="General">General</option>
+            </select>
+          </div>
+        </div>
+        <textarea id="vault-edit-html" rows="7" spellcheck="false" class="w-full bg-[#111827] border border-slate-700 rounded-xl p-3 font-mono text-xs text-emerald-300 focus:outline-none focus:border-indigo-400 leading-relaxed"></textarea>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button id="btn-vault-save-entry" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Save to Vault</button>
+          <button id="btn-vault-run-editor" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">Run Code</button>
+          <button id="btn-vault-close-editor" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">Close</button>
+        </div>
+      </div>
+
+      <div class="flex-1 relative bg-[#090e1a] overflow-hidden min-h-[320px]">
+        <iframe id="vault-iframe" class="w-full h-full border-0 bg-[#090e1a]" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+        <div id="vault-empty-state" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#090e1a]">
+          <div class="text-sm font-extrabold text-emerald-300 uppercase tracking-wider mb-1">My HTML Vault</div>
+          <h4 class="text-base font-extrabold text-white mb-1">Import or Save HTML Simulations</h4>
+          <p class="text-xs text-slate-400 max-w-md mb-4">
+            Drop your own <span class="text-emerald-300 font-mono">.html</span> files, paste custom code, or save any 3D topic directly from the lab.
+          </p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button id="btn-empty-import" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Import .HTML Files</button>
+            <button id="btn-empty-save-lab" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">Save Active 3D Topic</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER DRAWER: MAKE & RUN HTML                                    -->
+  <!-- ===================================================================== -->
+  <div id="html-drawer" class="hidden fixed inset-0 z-50 bg-[#090e1a]/80 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-4xl bg-[#111827] border-l border-slate-700 h-full flex flex-col shadow-2xl">
+      <div class="px-4 py-3 bg-[#090e1a] border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="text-xs font-extrabold text-indigo-300">Make &amp; Run HTML Drawer</span>
+          <input id="drawer-title" type="text" placeholder="Title" class="bg-[#111827] border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white w-40 sm:w-52" />
+          <input id="drawer-filename" type="text" placeholder="simulation.html" class="bg-[#111827] border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono text-slate-300 w-36" />
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-drawer-run" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">Run</button>
+          <button id="btn-drawer-save" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Save to Vault</button>
+          <button id="btn-drawer-export" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300">Export</button>
+          <button id="btn-drawer-close" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-900/75 hover:bg-rose-700 text-rose-100">Close</button>
+        </div>
+      </div>
+      <div class="flex-1 grid grid-cols-1 md:grid-cols-2 overflow-hidden">
+        <textarea id="drawer-textarea" spellcheck="false" class="w-full h-full bg-[#090e1a] text-emerald-300 font-mono text-xs p-3.5 focus:outline-none resize-none border-b md:border-b-0 md:border-r border-slate-800 leading-relaxed"></textarea>
+        <div class="w-full h-full bg-[#090e1a] relative">
+          <iframe id="drawer-iframe" class="w-full h-full border-0 bg-[#090e1a]" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 transition-all duration-300 z-50 bg-[#111827] border border-sky-400/50 text-white px-4 py-2 rounded-2xl shadow-2xl text-xs font-semibold">
+    <span id="toast-text">Ready</span>
+  </div>
+
+  <!-- THREE.JS r128 PRIMARY CDN + DUAL FALLBACK -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    window.addEventListener('error', function (event) {
+      try {
+        var box = document.getElementById('fatal-startup-error');
+        if (!box) {
+          box = document.createElement('div'); box.id = 'fatal-startup-error';
+          box.style.cssText = 'position:fixed;z-index:99999;left:10px;right:10px;top:10px;padding:12px;background:#7f1d1d;color:white;border:1px solid #fca5a5;border-radius:10px;font:13px/1.5 system-ui;white-space:pre-wrap';
+          document.body.appendChild(box);
+        }
+        box.textContent = 'App error: ' + (event.message || 'Unknown JavaScript error') + (event.filename ? '\n' + event.filename + ':' + event.lineno : '');
+      } catch (_) {}
+    });
+    window.addEventListener('unhandledrejection', function (event) {
+      try {
+        var box = document.getElementById('fatal-startup-error') || document.createElement('div');
+        box.id = 'fatal-startup-error'; box.style.cssText = 'position:fixed;z-index:99999;left:10px;right:10px;top:10px;padding:12px;background:#7f1d1d;color:white;border:1px solid #fca5a5;border-radius:10px;font:13px/1.5 system-ui;white-space:pre-wrap';
+        box.textContent = 'App startup error: ' + (event.reason && event.reason.message ? event.reason.message : String(event.reason));
+        if (!box.parentNode) document.body.appendChild(box);
+      } catch (_) {}
+    });
+    (function () {
+      'use strict';
+
+      // Parser-safe tag builders: zero literal '<' characters inside JS strings.
+      var LT = String.fromCharCode(60);
+      var GT = String.fromCharCode(62);
+      function tag(name) { return LT + name + GT; }
+
+      var VAULT_DB_NAME = 'SurajCoaching3DLabVault_Unified_v1';
+      var VAULT_STORE = 'html_simulations';
+      var VAULT_LS_KEY = 'suraj_3d_lab_vault_unified_v1';
+
+      var activeMode = 'lab';
+      var activeSubject = 'Physics';
+      var activeClass = 'all';
+      var activeTopic = null;
+      var activeParams = {};
+
+      var vaultItems = [];
+      var activeVaultId = null;
+      var activeBlobUrl = null;
+      var storageBackend = 'Memory';
+      var drawerEditingId = null;
+
+      var threeReady = false;
+      var use2DFallback = false;
+      var renderer, scene, camera, simGroup;
+      var activeAnimFn = null;
+      var calloutAnchors = [];
+      var showLabels = true;
+      var isPlaying = true;
+      var autoOrbit = false;
+      var clockTime = 0;
+
+      var camSpherical = { theta: 0.65, phi: 1.05, radius: 22 };
+      var camTarget = { theta: 0.65, phi: 1.05, radius: 22 };
+      var panOffset = { x: 0, y: 0, z: 0 };
+      var dragging = false, dragButton = 0, lastX = 0, lastY = 0, pinchDist = 0;
+      var lastStageSize = { w: 0, h: 0 };
+      var resizeRafId = 0;
+      var resizeTimerId = 0;
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        document.getElementById('toast-text').textContent = msg;
+        el.classList.remove('translate-y-24', 'opacity-0');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () {
+          el.classList.add('translate-y-24', 'opacity-0');
+        }, 2600);
+      }
+
+      function setStatusError(msg) {
+        document.getElementById('status-error').textContent = msg ? ('Error: ' + msg) : '';
+      }
+
+      function updateStatusBar() {
+        var engEl = document.getElementById('status-engine');
+        if (threeReady) {
+          engEl.textContent = 'Engine: Three.js r128 WebGL';
+          engEl.className = 'px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold';
+        } else if (use2DFallback) {
+          engEl.textContent = 'Engine: Offline 2D Canvas';
+          engEl.className = 'px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 font-semibold';
+        }
+        document.getElementById('status-storage').textContent = 'Vault: ' + storageBackend + ' (' + vaultItems.length + ')';
+        document.getElementById('hdr-vault-badge').textContent = String(vaultItems.length);
+        document.getElementById('vault-list-count').textContent = vaultItems.length + (vaultItems.length === 1 ? ' file' : ' files');
+      }
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(new RegExp(LT, 'g'), '&lt;')
+          .replace(new RegExp(GT, 'g'), '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function hashString(str) {
+        var h = 2166136261;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+        }
+        return Math.abs(h >>> 0);
+      }
+
+      // =====================================================================
+      // 1. ALL 17 BUILT-IN CLASS 8–12 SIMULATIONS
+      // =====================================================================
+      var BUILTIN_TOPICS = [
+        { id: 'phys-solar', subject: 'Physics', classes: ['8', '9', '11'], chapter: 'Gravitation', title: "Solar System & Kepler's Orbits", archetype: 'orbital', summary: 'Planetary orbits illustrating Kepler’s 3rd Law (T² ∝ r³).', formulas: ['T² ∝ r³', 'v = √(GM/r)'], notes: 'Inner planets revolve faster than outer planets.', camera: [0, 16, 28], params: [{ id: 'speed', label: 'Orbital Speed', type: 'range', min: 0.2, max: 3.0, step: 0.1, value: 1.0 }, { id: 'scale', label: 'Planet Scale', type: 'range', min: 0.7, max: 1.8, step: 0.1, value: 1.0 }] },
+        { id: 'phys-magnet', subject: 'Physics', classes: ['8', '10', '12'], chapter: 'Magnetism', title: 'Bar Magnet 3D Dipole Field Lines', archetype: 'magnet', summary: 'Closed 3D magnetic loops from North to South pole.', formulas: ['B_axial = (μ₀/4π)(2M/r³)'], notes: 'Field lines never intersect.', camera: [0, 8, 18], params: [{ id: 'strength', label: 'Dipole M', type: 'range', min: 0.5, max: 2.5, step: 0.1, value: 1.2 }, { id: 'loops', label: 'Field Loops', type: 'range', min: 4, max: 12, step: 2, value: 8 }] },
+        { id: 'phys-projectile', subject: 'Physics', classes: ['11'], chapter: 'Kinematics', title: '3D Projectile Motion Trajectory', archetype: 'projectile', summary: 'Parabolic path under gravity g.', formulas: ['R = u² sin(2θ)/g', 'H = u² sin²(θ)/(2g)'], notes: 'Max range at θ = 45°.', camera: [4, 9, 22], params: [{ id: 'speed', label: 'Speed u (m/s)', type: 'range', min: 10, max: 30, step: 1, value: 20 }, { id: 'angle', label: 'Angle θ (°)', type: 'range', min: 15, max: 80, step: 5, value: 45 }] },
+        { id: 'phys-bohr', subject: 'Physics', classes: ['9', '11', '12'], chapter: 'Atomic Structure', title: 'Bohr Atomic Model (K, L, M Shells)', archetype: 'atom', summary: 'Quantized circular shells orbiting the nucleus.', formulas: ['r_n = 0.529 n²/Z Å', 'E_n = −13.6 Z²/n² eV'], notes: 'Max electrons per shell: 2n².', camera: [0, 9, 18], params: [{ id: 'z', label: 'Atomic Number Z', type: 'range', min: 1, max: 18, step: 1, value: 11 }, { id: 'speed', label: 'Electron Speed', type: 'range', min: 0.3, max: 2.5, step: 0.1, value: 1.0 }] },
+        { id: 'phys-pendulum', subject: 'Physics', classes: ['8', '9', '11'], chapter: 'Oscillations', title: 'Simple Pendulum & SHM Energy', archetype: 'pendulum', summary: 'Isochronous simple harmonic motion.', formulas: ['T = 2π √(L/g)'], notes: 'Independent of bob mass for small angles.', camera: [0, 6, 17], params: [{ id: 'length', label: 'Length L (m)', type: 'range', min: 3, max: 9, step: 0.5, value: 6 }, { id: 'amp', label: 'Amplitude (°)', type: 'range', min: 8, max: 40, step: 2, value: 22 }] },
+        { id: 'phys-doubleslit', subject: 'Physics', classes: ['12'], chapter: 'Wave Optics', title: 'Double-Slit Wave Interference', archetype: 'wave', summary: 'Constructive and destructive interference fringes.', formulas: ['β = λD/d'], notes: 'Smaller d increases fringe width β.', camera: [0, 14, 18], params: [{ id: 'sep', label: 'Slit Separation d', type: 'range', min: 1.5, max: 5.0, step: 0.5, value: 3.0 }, { id: 'freq', label: 'Frequency', type: 'range', min: 1.0, max: 4.0, step: 0.2, value: 2.2 }] },
+
+        { id: 'chem-states', subject: 'Chemistry', classes: ['8', '9', '11'], chapter: 'States of Matter', title: 'States of Matter Kinetic Model', archetype: 'kinetic', summary: 'Particle spacing and kinetic energy vs temperature.', formulas: ['KE_avg = (3/2) k_B T'], notes: 'RMS speed scales with √T.', camera: [0, 8, 17], params: [{ id: 'temp', label: 'Temperature (K)', type: 'range', min: 100, max: 900, step: 50, value: 450 }, { id: 'count', label: 'Particles', type: 'range', min: 18, max: 60, step: 6, value: 36 }] },
+        { id: 'chem-vsepr', subject: 'Chemistry', classes: ['11'], chapter: 'Chemical Bonding', title: 'VSEPR Molecular Geometries', archetype: 'vsepr', summary: 'Electron-pair repulsion shapes in 3D.', formulas: ['sp:180° • sp²:120° • sp³:109.5°'], notes: 'Minimizes bond-pair repulsion.', camera: [0, 6, 14], params: [{ id: 'coord', label: 'Ligands (2..6)', type: 'range', min: 2, max: 6, step: 1, value: 4 }, { id: 'spin', label: 'Rotation', type: 'range', min: 0, max: 2.5, step: 0.1, value: 0.8 }] },
+        { id: 'chem-carbon', subject: 'Chemistry', classes: ['10', '11'], chapter: 'Carbon Compounds', title: 'Carbon Allotropes: Diamond vs Graphite', archetype: 'allotrope', summary: 'Tetrahedral sp³ diamond vs layered sp² graphite.', formulas: ['Diamond: sp³ • Graphite: sp²'], notes: 'Graphite conducts via delocalized π electrons.', camera: [0, 7, 16], params: [{ id: 'mode', label: '1=Diamond, 2=Graphite', type: 'range', min: 1, max: 2, step: 1, value: 1 }, { id: 'spin', label: 'Spin', type: 'range', min: 0, max: 2.5, step: 0.1, value: 0.7 }] },
+        { id: 'chem-lattice', subject: 'Chemistry', classes: ['12'], chapter: 'Solid State', title: 'Crystal Lattices (SC, BCC, FCC)', archetype: 'lattice', summary: 'Unit cell packing efficiency comparison.', formulas: ['SC:Z=1 • BCC:Z=2 • FCC:Z=4'], notes: 'FCC packing efficiency is 74%.', camera: [8, 7, 12], params: [{ id: 'cellType', label: '1=SC, 2=BCC, 3=FCC', type: 'range', min: 1, max: 3, step: 1, value: 3 }, { id: 'radius', label: 'Radius', type: 'range', min: 0.35, max: 0.85, step: 0.05, value: 0.55 }] },
+
+        { id: 'bio-heart', subject: 'Biology', classes: ['10', '11'], chapter: 'Life Processes', title: 'Human Heart & Double Circulation', archetype: 'heart', summary: '4-chambered beating heart with right/left atria, ventricles, septum, aorta, and pulmonary artery.', formulas: ['CO = SV × HR'], notes: 'Left ventricle has the thickest wall.', camera: [0, 3, 15], params: [{ id: 'bpm', label: 'Heart Rate (BPM)', type: 'range', min: 45, max: 160, step: 1, value: 75 }, { id: 'pulse', label: 'Systole Amplitude', type: 'range', min: 0.04, max: 0.2, step: 0.01, value: 0.11 }, { id: 'cutaway', label: 'Opacity', type: 'range', min: 0.35, max: 1.0, step: 0.05, value: 0.9 }] },
+        { id: 'bio-cell', subject: 'Biology', classes: ['8', '9', '11'], chapter: 'Cell Biology', title: '3D Plant & Animal Cell Explorer', archetype: 'cell', summary: 'Nucleus, vacuole, mitochondria, and chloroplasts.', formulas: ['C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O'], notes: 'Plant cells have a cell wall and large vacuole.', camera: [0, 9, 16], params: [{ id: 'isPlant', label: '1=Animal, 2=Plant', type: 'range', min: 1, max: 2, step: 1, value: 2 }, { id: 'spin', label: 'Rotation', type: 'range', min: 0, max: 2.0, step: 0.1, value: 0.5 }] },
+        { id: 'bio-dna', subject: 'Biology', classes: ['10', '12'], chapter: 'Genetics', title: 'DNA Double Helix & Base Pairing', archetype: 'dna', summary: 'Antiparallel strands with A=T and G≡C pairs.', formulas: ['[A]=[T], [G]=[C]'], notes: 'Pitch is 3.4 nm (10 bp/turn).', camera: [0, 4, 17], params: [{ id: 'turns', label: 'Twist Factor', type: 'range', min: 0.5, max: 2.0, step: 0.1, value: 1.0 }, { id: 'unzip', label: 'Unzip', type: 'range', min: 0, max: 1.0, step: 0.1, value: 0.0 }] },
+        { id: 'bio-eye', subject: 'Biology', classes: ['10', '12'], chapter: 'Human Eye', title: 'Human Eye & Image Formation', archetype: 'eye', summary: 'Explore the eyeball, lens, and basic optical focusing system.', formulas: ['1/f = 1/v − 1/u', 'Power P = 1/f (metres)'], notes: 'The retina receives the focused image; accommodation changes lens curvature.', camera: [0, 4, 16], params: [{ id: 'power', label: 'Lens Adjustment', type: 'range', min: 0.2, max: 2.5, step: 0.1, value: 1.0 }] },
+
+        { id: 'math-mensuration', subject: 'Mathematics', classes: ['8', '9', '10'], chapter: 'Mensuration', title: '3D Mensuration Solids', archetype: 'mensuration', summary: 'Cone, cylinder, sphere, and frustum solids.', formulas: ['Cone V = (1/3)πr²h', 'Sphere V = (4/3)πr³'], notes: 'Cone volume is 1/3 of matching cylinder.', camera: [8, 7, 13], params: [{ id: 'solid', label: '1=Cone,2=Cyl,3=Sph,4=Frust', type: 'range', min: 1, max: 4, step: 1, value: 1 }, { id: 'r', label: 'Radius r', type: 'range', min: 1.5, max: 4.5, step: 0.5, value: 3.0 }, { id: 'h', label: 'Height h', type: 'range', min: 2.5, max: 7.5, step: 0.5, value: 5.0 }] },
+        { id: 'math-conics', subject: 'Mathematics', classes: ['11'], chapter: 'Conic Sections', title: 'Double-Nappe Cone & Conics', archetype: 'conics', summary: 'Circle, ellipse, parabola, and hyperbola slices.', formulas: ['e = cosβ / cosα'], notes: 'Eccentricity classifies the section.', camera: [9, 6, 14], params: [{ id: 'tilt', label: 'Plane Tilt (°)', type: 'range', min: 0, max: 85, step: 5, value: 25 }, { id: 'offset', label: 'Height Offset', type: 'range', min: -2.5, max: 2.5, step: 0.5, value: 1.5 }] },
+        { id: 'math-vectors', subject: 'Mathematics', classes: ['11', '12'], chapter: 'Vectors', title: '3D Vector Dot & Cross Product', archetype: 'vectors', summary: 'Vectors A, B, and orthogonal A × B.', formulas: ['A·B = |A||B|cosθ', '|A×B| = |A||B|sinθ'], notes: '|A×B| equals parallelogram area.', camera: [8, 8, 13], params: [{ id: 'angle', label: 'Angle θ (°)', type: 'range', min: 15, max: 165, step: 5, value: 60 }, { id: 'mag', label: 'Magnitude', type: 'range', min: 2, max: 6, step: 0.5, value: 4.5 }] }
+      ];
+      var ALL_TOPICS = BUILTIN_TOPICS.slice();
+
+      // =====================================================================
+      // 2. THREE.JS SCENE DISPOSAL & MULTI-ARCHETYPE BUILDERS
+      // =====================================================================
+      function disposeObjectTree(obj) {
+        if (!obj) return;
+        while (obj.children.length > 0) {
+          var child = obj.children[0];
+          disposeObjectTree(child);
+          obj.remove(child);
+        }
+        if (obj.geometry && typeof obj.geometry.dispose === 'function') obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach(function (m) { if (m && m.dispose) m.dispose(); });
+          else if (typeof obj.material.dispose === 'function') obj.material.dispose();
+        }
+      }
+
+      function clearStageScene() {
+        activeAnimFn = null;
+        calloutAnchors = [];
+        document.getElementById('labels-layer').innerHTML = '';
+        if (simGroup) {
+          disposeObjectTree(simGroup);
+          simGroup.rotation.set(0, 0, 0);
+          simGroup.position.set(0, 0, 0);
+          simGroup.scale.set(1, 1, 1);
+        }
+      }
+
+      function addCallout(targetObj, text, borderColor) {
+        var el = document.createElement('div');
+        el.className = 'callout-pill';
+        el.style.borderColor = borderColor || '#38bdf8';
+        el.textContent = text;
+        document.getElementById('labels-layer').appendChild(el);
+        calloutAnchors.push({ target: targetObj, el: el });
+      }
+
+      function setHud(html) {
+        document.getElementById('lab-hud').innerHTML = html;
+      }
+
+      function buildHeartModel(p) {
+        var bpm = p.bpm || 75;
+        var amp = p.pulse !== undefined ? p.pulse : 0.11;
+        var opac = p.cutaway !== undefined ? p.cutaway : 0.9;
+        var freq = bpm / 60;
+        var root = new THREE.Group();
+        root.rotation.z = -0.24;
+        simGroup.add(root);
+
+        var tr = opac < 0.98;
+        var rv = new THREE.Mesh(new THREE.ConeGeometry(1.75, 3.7, 28), new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, transparent: tr, opacity: opac }));
+        rv.rotation.x = Math.PI; rv.position.set(-1.05, -1.55, 0.12);
+        var lv = new THREE.Mesh(new THREE.ConeGeometry(1.95, 4.2, 32), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3, transparent: tr, opacity: opac }));
+        lv.rotation.x = Math.PI; lv.position.set(1.05, -1.75, 0);
+        var septum = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.6, 2.2), new THREE.MeshStandardMaterial({ color: 0xf43f5e }));
+        septum.position.set(0, -1.4, 0);
+        var ra = new THREE.Mesh(new THREE.SphereGeometry(1.25, 24, 24), new THREE.MeshStandardMaterial({ color: 0x3b82f6, transparent: tr, opacity: opac }));
+        ra.position.set(-1.45, 1.05, 0.25);
+        var la = new THREE.Mesh(new THREE.SphereGeometry(1.2, 24, 24), new THREE.MeshStandardMaterial({ color: 0xef4444, transparent: tr, opacity: opac }));
+        la.position.set(1.4, 1.05, -0.15);
+        var aorta = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0.45, 0.9, 0), new THREE.Vector3(0.35, 3.0, 0.1), new THREE.Vector3(1.5, 3.7, -0.1), new THREE.Vector3(2.4, 2.3, -0.4)]), 32, 0.42, 14, false), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
+        var pulm = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-0.6, 0.85, 0.4), new THREE.Vector3(-0.2, 2.6, 0.75), new THREE.Vector3(2.4, 2.5, 0.4)]), 28, 0.33, 14, false), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
+        root.add(rv, lv, septum, ra, la, aorta, pulm);
+        addCallout(ra, 'Right Atrium', '#60a5fa');
+        addCallout(la, 'Left Atrium', '#f87171');
+        addCallout(rv, 'Right Ventricle', '#3b82f6');
+        addCallout(lv, 'Left Ventricle', '#ef4444');
+        addCallout(aorta, 'Aorta', '#fca5a5');
+
+        activeAnimFn = function (t) {
+          var cyc = (t * freq) % 1;
+          var lub = Math.exp(-Math.pow((cyc - 0.18) / 0.08, 2));
+          var dub = Math.exp(-Math.pow((cyc - 0.42) / 0.07, 2)) * 0.65;
+          var vScale = 1 - amp * (lub + dub);
+          var aScale = 1 + amp * 0.55 * Math.exp(-Math.pow((cyc - 0.06) / 0.07, 2));
+          rv.scale.set(vScale, vScale, vScale); lv.scale.set(vScale, vScale, vScale);
+          ra.scale.set(aScale, aScale, aScale); la.scale.set(aScale, aScale, aScale);
+          setHud(tag('div') + '4-Chamber Heart • ' + tag('b') + bpm + ' BPM' + tag('/b') + tag('/div'));
+        };
+      }
+
+      function buildOrbitalModel(p) {
+        var speed = p.speed || 1.0, scale = p.scale || 1.0;
+        var sun = new THREE.Mesh(new THREE.SphereGeometry(2.0, 28, 28), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+        simGroup.add(sun); addCallout(sun, 'Sun', '#fbbf24');
+        var specs = [{ r: 4.6, sz: 0.4, col: 0x94a3b8, w: 1.9 }, { r: 7.0, sz: 0.55, col: 0xfcd34d, w: 1.45 }, { r: 9.8, sz: 0.65, col: 0x38bdf8, w: 1.15 }, { r: 12.8, sz: 0.5, col: 0xf87171, w: 0.9 }];
+        var bodies = specs.map(function (sp) {
+          var ring = new THREE.Mesh(new THREE.RingGeometry(sp.r - 0.04, sp.r + 0.04, 64), new THREE.MeshBasicMaterial({ color: 0x334155, side: THREE.DoubleSide }));
+          ring.rotation.x = Math.PI / 2; simGroup.add(ring);
+          var m = new THREE.Mesh(new THREE.SphereGeometry(sp.sz * scale, 20, 20), new THREE.MeshStandardMaterial({ color: sp.col }));
+          simGroup.add(m); return { m: m, r: sp.r, w: sp.w };
+        });
+        activeAnimFn = function (t) {
+          bodies.forEach(function (b, i) { var a = t * b.w * speed + i; b.m.position.set(Math.cos(a) * b.r, 0, Math.sin(a) * b.r); });
+          setHud(tag('div') + 'Kepler Orbits • Speed ' + tag('b') + speed.toFixed(1) + 'x' + tag('/b') + tag('/div'));
+        };
+      }
+
+      function buildMagnetOrSolenoidModel(p, isSolenoid) {
+        var strength = p.strength || 1.2, loops = Math.round(p.loops || 8);
+        if (isSolenoid) {
+          var core = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 8, 20), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7 }));
+          core.rotation.z = Math.PI / 2; simGroup.add(core); addCallout(core, 'Solenoid Core', '#fbbf24');
+        } else {
+          var n = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.3, 1.3), new THREE.MeshStandardMaterial({ color: 0xef4444 })); n.position.x = -1.7;
+          var s = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.3, 1.3), new THREE.MeshStandardMaterial({ color: 0x3b82f6 })); s.position.x = 1.7;
+          simGroup.add(n, s); addCallout(n, 'North', '#f87171'); addCallout(s, 'South', '#60a5fa');
+        }
+        var beads = [];
+        for (var k = 0; k < loops; k++) {
+          var phi = (k / loops) * Math.PI * 2;
+          var pts = [];
+          for (var i = 0; i <= 36; i++) {
+            var th = (i / 36) * Math.PI;
+            var r = 2.4 * strength * Math.pow(Math.sin(th), 1.3) + 0.6;
+            pts.push(new THREE.Vector3(-Math.cos(th) * 4.2, Math.sin(th) * r * Math.cos(phi), Math.sin(th) * r * Math.sin(phi)));
+          }
+          var curve = new THREE.CatmullRomCurve3(pts);
+          simGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.035, 6, false), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })));
+          var bead = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          simGroup.add(bead); beads.push({ curve: curve, bead: bead, phase: k / loops });
+        }
+        activeAnimFn = function (t) {
+          beads.forEach(function (b) { b.bead.position.copy(b.curve.getPointAt((t * 0.35 * strength + b.phase) % 1)); });
+          setHud(tag('div') + (isSolenoid ? 'Solenoid B = μ₀nI' : 'Dipole Field Lines') + tag('/div'));
+        };
+      }
+
+      function buildProjectileModel(p) {
+        var u = p.speed || 20, deg = p.angle || 45, rad = deg * Math.PI / 180, g = 9.8;
+        var T = 2 * u * Math.sin(rad) / g, R = u * u * Math.sin(2 * rad) / g, pts = [];
+        for (var i = 0; i <= 40; i++) {
+          var ti = (i / 40) * T;
+          pts.push(new THREE.Vector3((u * Math.cos(rad) * ti - R * 0.5) * 0.45, Math.max(0, (u * Math.sin(rad) * ti - 0.5 * g * ti * ti) * 0.45), 0));
+        }
+        var curve = new THREE.CatmullRomCurve3(pts);
+        simGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.06, 8, false), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })));
+        var ball = new THREE.Mesh(new THREE.SphereGeometry(0.45, 18, 18), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+        simGroup.add(ball); addCallout(ball, 'Projectile', '#fbbf24');
+        activeAnimFn = function (t) { ball.position.copy(curve.getPointAt((t * 0.45) % 1)); setHud(tag('div') + 'Range R = ' + tag('b') + R.toFixed(1) + ' m' + tag('/b') + tag('/div')); };
+      }
+
+      function buildAtomModel(p) {
+        var z = Math.round(p.z || 11), speed = p.speed || 1.0;
+        var nuc = new THREE.Mesh(new THREE.SphereGeometry(1.1, 20, 20), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+        simGroup.add(nuc); addCallout(nuc, 'Nucleus Z=' + z, '#f87171');
+        var electrons = [];
+        [3.2, 5.5, 7.8].forEach(function (r, idx) {
+          var ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.04, 8, 64), new THREE.MeshBasicMaterial({ color: 0x334155 }));
+          ring.rotation.x = Math.PI / 2 + idx * 0.25; simGroup.add(ring);
+          var e = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          ring.add(e); electrons.push({ e: e, r: r, w: 1.8 - idx * 0.4 });
+        });
+        activeAnimFn = function (t) { electrons.forEach(function (el, i) { var a = t * el.w * speed + i; el.e.position.set(Math.cos(a) * el.r, Math.sin(a) * el.r, 0); }); setHud(tag('div') + 'Bohr Atom Z=' + z + tag('/div')); };
+      }
+
+      function buildPendulumModel(p) {
+        var L = p.length || 6, amp = (p.amp || 22) * Math.PI / 180, w = Math.sqrt(9.8 / L);
+        var arm = new THREE.Group(); arm.position.y = 5.2; simGroup.add(arm);
+        var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, L, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })); rod.position.y = -L / 2;
+        var bob = new THREE.Mesh(new THREE.SphereGeometry(0.75, 22, 22), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })); bob.position.y = -L;
+        arm.add(rod, bob); addCallout(bob, 'SHM Bob', '#38bdf8');
+        activeAnimFn = function (t) { arm.rotation.z = amp * Math.cos(w * t * 1.4); setHud(tag('div') + 'SHM Period T = ' + (2 * Math.PI / w).toFixed(2) + ' s' + tag('/div')); };
+      }
+
+      function buildWaveModel(p) {
+        var sep = p.sep || 3.0, freq = p.freq || 2.2;
+        var geo = new THREE.PlaneGeometry(16, 16, 48, 48); geo.rotateX(-Math.PI / 2);
+        var mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 }));
+        simGroup.add(mesh); addCallout(mesh, 'Interference Field', '#38bdf8');
+        var pos = geo.attributes.position;
+        activeAnimFn = function (t) {
+          for (var i = 0; i < pos.count; i++) {
+            var x = pos.getX(i), z = pos.getZ(i);
+            pos.setY(i, 0.5 * (Math.sin(Math.hypot(x + sep / 2, z + 4) * 1.9 - t * freq * 2.4) + Math.sin(Math.hypot(x - sep / 2, z + 4) * 1.9 - t * freq * 2.4)));
+          }
+          pos.needsUpdate = true; geo.computeVertexNormals();
+          setHud(tag('div') + 'Wave Interference • d=' + sep.toFixed(1) + tag('/div'));
+        };
+      }
+
+      function buildKineticModel(p) {
+        var temp = p.temp || 450, count = Math.round(p.count || 36);
+        simGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(9, 9, 9)), new THREE.LineBasicMaterial({ color: 0x475569 })));
+        var col = temp < 273 ? 0x38bdf8 : temp < 600 ? 0x34d399 : 0xf97316;
+        var balls = [];
+        for (var i = 0; i < count; i++) {
+          var m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 12), new THREE.MeshStandardMaterial({ color: col }));
+          m.position.set(((i % 4) - 1.5) * 1.4, (Math.floor((i % 16) / 4) - 1.5) * 1.4, (Math.floor(i / 16) - 1) * 1.4);
+          simGroup.add(m);
+          balls.push({ m: m, v: new THREE.Vector3(Math.sin(i * 1.7), Math.cos(i * 2.3), Math.sin(i * 3.1)).normalize() });
+        }
+        activeAnimFn = function (t) {
+          var spd = (temp / 450) * 0.12;
+          balls.forEach(function (b, i) {
+            if (temp < 273) { b.m.position.y += Math.sin(t * 14 + i) * 0.02; }
+            else {
+              b.m.position.addScaledVector(b.v, spd);
+              ['x', 'y', 'z'].forEach(function (ax) { if (Math.abs(b.m.position[ax]) > 4) { b.m.position[ax] = Math.sign(b.m.position[ax]) * 4; b.v[ax] *= -1; } });
+            }
+          });
+          setHud(tag('div') + 'Kinetic Model • ' + temp + ' K' + tag('/div'));
+        };
+      }
+
+      function buildVseprModel(p) {
+        var coord = Math.round(p.coord || 4), spin = p.spin !== undefined ? p.spin : 0.8;
+        var c = new THREE.Mesh(new THREE.SphereGeometry(0.9, 24, 24), new THREE.MeshStandardMaterial({ color: 0xf43f5e }));
+        simGroup.add(c); addCallout(c, 'VSEPR (L=' + coord + ')', '#fb7185');
+        for (var i = 0; i < coord; i++) {
+          var a = (i / coord) * Math.PI * 2;
+          var end = new THREE.Vector3(Math.cos(a) * 3.2, (i % 2 === 0 ? 1.1 : -1.1), Math.sin(a) * 3.2);
+          var lig = new THREE.Mesh(new THREE.SphereGeometry(0.52, 16, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+          lig.position.copy(end);
+          simGroup.add(lig, new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(), end), 4, 0.12, 8, false), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 })));
+        }
+        activeAnimFn = function () { simGroup.rotation.y += 0.01 * spin; setHud(tag('div') + 'VSEPR Geometry' + tag('/div')); };
+      }
+
+      function buildCarbonOrBenzeneModel(p, isBenzene) {
+        var spin = p.spin !== undefined ? p.spin : 0.7;
+        var R = 2.7;
+        for (var i = 0; i < 6; i++) {
+          var a = (i / 6) * Math.PI * 2, na = ((i + 1) / 6) * Math.PI * 2;
+          var p1 = new THREE.Vector3(Math.cos(a) * R, 0, Math.sin(a) * R), p2 = new THREE.Vector3(Math.cos(na) * R, 0, Math.sin(na) * R);
+          var atom = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), new THREE.MeshStandardMaterial({ color: isBenzene ? 0xf59e0b : 0xa855f7 }));
+          atom.position.copy(p1);
+          simGroup.add(atom, new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(p1, p2), 4, 0.11, 8, false), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 })));
+        }
+        addCallout(simGroup.children[0], isBenzene ? 'Benzene C₆H₆' : 'Carbon Allotrope', '#fbbf24');
+        activeAnimFn = function () { simGroup.rotation.y += 0.01 * spin; setHud(tag('div') + (isBenzene ? 'Benzene Ring' : 'Carbon Allotrope') + tag('/div')); };
+      }
+
+      function buildLatticeModel(p) {
+        var cell = Math.round(p.cellType || 3), rad = p.radius || 0.55, a = 4.6, h = a / 2;
+        simGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(a, a, a)), new THREE.LineBasicMaterial({ color: 0x64748b })));
+        [-h, h].forEach(function (x) { [-h, h].forEach(function (y) { [-h, h].forEach(function (z) {
+          var m = new THREE.Mesh(new THREE.SphereGeometry(rad, 16, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+          m.position.set(x, y, z); simGroup.add(m);
+        }); }); });
+        if (cell >= 2) simGroup.add(new THREE.Mesh(new THREE.SphereGeometry(rad * 1.05, 18, 18), new THREE.MeshStandardMaterial({ color: 0xf59e0b })));
+        activeAnimFn = function () { simGroup.rotation.y += 0.008; setHud(tag('div') + 'Unit Cell Type ' + cell + tag('/div')); };
+      }
+
+      function buildCellModel(p) {
+        var isPlant = Math.round(p.isPlant || 2) === 2, spin = p.spin !== undefined ? p.spin : 0.5;
+        var mem = new THREE.Mesh(isPlant ? new THREE.BoxGeometry(8.2, 5.0, 6.0) : new THREE.SphereGeometry(4.3, 28, 20), new THREE.MeshStandardMaterial({ color: isPlant ? 0x16a34a : 0xec4899, transparent: true, opacity: 0.35 }));
+        var nuc = new THREE.Mesh(new THREE.SphereGeometry(1.3, 20, 20), new THREE.MeshStandardMaterial({ color: 0x7c3aed })); nuc.position.x = -1.6;
+        simGroup.add(mem, nuc); addCallout(nuc, 'Nucleus', '#a78bfa');
+        activeAnimFn = function () { simGroup.rotation.y += 0.008 * spin; setHud(tag('div') + (isPlant ? 'Plant Cell' : 'Animal Cell') + tag('/div')); };
+      }
+
+      function buildDnaModel(p) {
+        var twist = p.turns || 1.0, unzip = p.unzip || 0;
+        for (var i = 0; i < 18; i++) {
+          var y = (i - 9) * 0.68, ang = i * 0.48 * twist, r = 2.2 + (i > 18 * (1 - unzip) ? 1.2 : 0);
+          var p1 = new THREE.Vector3(Math.cos(ang) * r, y, Math.sin(ang) * r), p2 = new THREE.Vector3(Math.cos(ang + Math.PI) * r, y, Math.sin(ang + Math.PI) * r);
+          var b1 = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })); b1.position.copy(p1);
+          var b2 = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), new THREE.MeshStandardMaterial({ color: 0xf43f5e })); b2.position.copy(p2);
+          simGroup.add(b1, b2);
+        }
+        activeAnimFn = function () { simGroup.rotation.y += 0.012; setHud(tag('div') + 'DNA Double Helix' + tag('/div')); };
+      }
+
+      function buildMensurationModel(p) {
+        var s = Math.round(p.solid || 1), r = p.r || 3, h = p.h || 5;
+        var geo = s === 2 ? new THREE.CylinderGeometry(r, r, h, 32) : s === 3 ? new THREE.SphereGeometry(r, 28, 28) : s === 4 ? new THREE.CylinderGeometry(r * 0.55, r, h, 32) : new THREE.ConeGeometry(r, h, 32);
+        var mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xa855f7, transparent: true, opacity: 0.78 }));
+        simGroup.add(mesh); addCallout(mesh, 'Solid r=' + r + ' h=' + h, '#c084fc');
+        activeAnimFn = function () { mesh.rotation.y += 0.009; setHud(tag('div') + 'Mensuration Solid' + tag('/div')); };
+      }
+
+      function buildConicsModel(p) {
+        var tilt = (p.tilt || 25) * Math.PI / 180, off = p.offset || 1.5;
+        var mat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
+        var u = new THREE.Mesh(new THREE.ConeGeometry(3.4, 5, 32, 1, true), mat); u.position.y = 2.5; u.rotation.x = Math.PI;
+        var l = new THREE.Mesh(new THREE.ConeGeometry(3.4, 5, 32, 1, true), mat); l.position.y = -2.5;
+        var pl = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshStandardMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+        pl.position.y = off; pl.rotation.x = Math.PI / 2 - tilt;
+        simGroup.add(u, l, pl); addCallout(pl, 'Cutting Plane', '#fb7185');
+        activeAnimFn = function () { simGroup.rotation.y += 0.007; setHud(tag('div') + 'Conic Sections' + tag('/div')); };
+      }
+
+      function buildVectorsModel(p) {
+        var rad = (p.angle || 60) * Math.PI / 180, mag = p.mag || 4.5;
+        var a = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, mag, 10), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })); a.rotation.z = -Math.PI / 2; a.position.x = mag / 2;
+        var b = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, mag, 10), new THREE.MeshStandardMaterial({ color: 0x34d399 })); b.rotation.z = -Math.PI / 2 + rad; b.position.set(Math.cos(rad) * mag / 2, Math.sin(rad) * mag / 2, 0);
+        var c = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, mag * 0.8, 10), new THREE.MeshStandardMaterial({ color: 0xf43f5e })); c.position.y = mag * 0.4;
+        simGroup.add(a, b, c); addCallout(c, 'A × B', '#fb7185');
+        activeAnimFn = function () { simGroup.rotation.y += 0.005; setHud(tag('div') + '3D Vectors' + tag('/div')); };
+      }
+
+      function buildNeuronModel(p) {
+        var spd = p.speed || 1.2;
+        var soma = new THREE.Mesh(new THREE.SphereGeometry(1.2, 20, 20), new THREE.MeshStandardMaterial({ color: 0xa855f7 })); soma.position.x = -4.2;
+        var axon = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 8.8, 12), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })); axon.rotation.z = Math.PI / 2; axon.position.x = 0.5;
+        var pulse = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        simGroup.add(soma, axon, pulse); addCallout(soma, 'Soma', '#c084fc');
+        activeAnimFn = function (t) { pulse.position.x = -4.0 + ((t * 0.55 * spd) % 1) * 9.0; setHud(tag('div') + 'Neuron Impulse' + tag('/div')); };
+      }
+
+      function buildNephronModel(p) {
+        var spd = p.speed || 1.0;
+        var bow = new THREE.Mesh(new THREE.SphereGeometry(1.3, 20, 20), new THREE.MeshStandardMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.7 })); bow.position.set(-3.4, 2, 0);
+        var curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-2.2, 2, 0), new THREE.Vector3(-1, -3, 0), new THREE.Vector3(1.2, 2, 0), new THREE.Vector3(2.4, -3.2, 0)]);
+        var tub = new THREE.Mesh(new THREE.TubeGeometry(curve, 50, 0.26, 10, false), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+        var dot = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        simGroup.add(bow, tub, dot); addCallout(bow, 'Bowman Capsule', '#fbbf24');
+        activeAnimFn = function (t) { dot.position.copy(curve.getPointAt((t * 0.25 * spd) % 1)); setHud(tag('div') + 'Nephron Filtration' + tag('/div')); };
+      }
+
+      function buildLeafModel(p) {
+        var spd = p.speed || 1.0;
+        var leaf = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.6, 4.6), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+        var ph = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        simGroup.add(leaf, ph); addCallout(leaf, 'Chloroplast Layer', '#4ade80');
+        activeAnimFn = function (t) { ph.position.set(0, 4.0 - ((t * 0.7 * spd) % 1) * 3.6, 0); setHud(tag('div') + 'Photosynthesis' + tag('/div')); };
+      }
+
+      function buildLensOrPrismModel(p, isPrism) {
+        var ri = p.ri || 1.5;
+        var mesh = new THREE.Mesh(isPrism ? new THREE.CylinderGeometry(2.5, 2.5, 3, 3) : new THREE.SphereGeometry(3, 24, 24), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.6 }));
+        if (isPrism) mesh.rotation.x = Math.PI / 2; else mesh.scale.set(0.32, 1.25, 1.25);
+        simGroup.add(mesh); addCallout(mesh, (isPrism ? 'Prism' : 'Lens') + ' n=' + ri.toFixed(2), '#38bdf8');
+        activeAnimFn = function () { simGroup.rotation.y += 0.006; setHud(tag('div') + (isPrism ? 'Dispersion' : 'Refraction') + tag('/div')); };
+      }
+
+      function buildEyeModel(p) {
+        var pwr = p.power || 1.0;
+        var globe = new THREE.Mesh(new THREE.SphereGeometry(3.3, 28, 28), new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.35 }));
+        var lens = new THREE.Mesh(new THREE.SphereGeometry(1.3, 20, 20), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 })); lens.position.x = 2.6;
+        simGroup.add(globe, lens); addCallout(lens, 'Cornea & Lens', '#38bdf8');
+        activeAnimFn = function () { simGroup.rotation.y += 0.006 * pwr; setHud(tag('div') + 'Human Eye' + tag('/div')); };
+      }
+
+      function buildSurfaceModel(p) {
+        var freq = p.freq || 1.5;
+        var geo = new THREE.PlaneGeometry(14, 14, 44, 44); geo.rotateX(-Math.PI / 2);
+        var mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x10b981, wireframe: true }));
+        simGroup.add(mesh); addCallout(mesh, 'z = f(x,y)', '#34d399');
+        var pos = geo.attributes.position;
+        activeAnimFn = function (t) {
+          for (var i = 0; i < pos.count; i++) { var x = pos.getX(i), z = pos.getZ(i), r2 = x * x + z * z; pos.setY(i, 3 * Math.cos(Math.sqrt(r2) * 0.65 - t * freq) * Math.exp(-r2 * 0.025)); }
+          pos.needsUpdate = true;
+          setHud(tag('div') + '3D Parametric Surface' + tag('/div'));
+        };
+      }
+
+      function buildCustomProceduralModel(topic, p) {
+        var h = hashString((topic.title || '') + ':' + (topic.subject || ''));
+        var sym = 3 + (h % 6), spd = p.speed || 1.0, sc = p.scale || 1.0;
+        var core = new THREE.Mesh(new THREE.TorusKnotGeometry(1.3 * sc, 0.36 * sc, 64, 12), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+        simGroup.add(core); addCallout(core, topic.title, '#38bdf8');
+        var nodes = [];
+        for (var i = 0; i < sym; i++) {
+          var a = (i / sym) * Math.PI * 2;
+          var m = new THREE.Mesh(new THREE.SphereGeometry(0.48 * sc, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+          m.position.set(Math.cos(a) * 4.0 * sc, 0, Math.sin(a) * 4.0 * sc);
+          simGroup.add(m); nodes.push(m);
+        }
+        activeAnimFn = function (t) { core.rotation.y += 0.015 * spd; nodes.forEach(function (n, i) { n.position.y = Math.sin(t * 2.2 * spd + i) * 1.1; }); setHud(tag('div') + escapeHtml(topic.title) + tag('/div')); };
+      }
+
+      function buildSceneForTopic(topic) {
+        clearStageScene();
+        if (!threeReady) {
+          setHud(tag('div') + 'Offline 2D Mode • ' + escapeHtml(topic.title) + tag('/div'));
+          return;
+        }
+        var p = activeParams;
+        switch (topic.archetype) {
+          case 'heart': buildHeartModel(p); break;
+          case 'orbital': buildOrbitalModel(p); break;
+          case 'magnet': buildMagnetOrSolenoidModel(p, false); break;
+          case 'solenoid': buildMagnetOrSolenoidModel(p, true); break;
+          case 'projectile': buildProjectileModel(p); break;
+          case 'atom': buildAtomModel(p); break;
+          case 'pendulum': buildPendulumModel(p); break;
+          case 'wave': buildWaveModel(p); break;
+          case 'kinetic': buildKineticModel(p); break;
+          case 'vsepr': buildVseprModel(p); break;
+          case 'allotrope': buildCarbonOrBenzeneModel(p, false); break;
+          case 'benzene': buildCarbonOrBenzeneModel(p, true); break;
+          case 'lattice': buildLatticeModel(p); break;
+          case 'cell': buildCellModel(p); break;
+          case 'dna': buildDnaModel(p); break;
+          case 'mensuration': buildMensurationModel(p); break;
+          case 'conics': buildConicsModel(p); break;
+          case 'vectors': buildVectorsModel(p); break;
+          case 'neuron': buildNeuronModel(p); break;
+          case 'nephron': buildNephronModel(p); break;
+          case 'leaf': buildLeafModel(p); break;
+          case 'prism': buildLensOrPrismModel(p, true); break;
+          case 'lens': buildLensOrPrismModel(p, false); break;
+          case 'eye': buildEyeModel(p); break;
+          case 'surface': buildSurfaceModel(p); break;
+          default: buildCustomProceduralModel(topic, p); break;
+        }
+      }
+
+      // =====================================================================
+      // 3. ANY-TOPIC 3D SYNTHESIZER
+      // =====================================================================
+      function generateAny3DTopic(rawPrompt, classVal, subjectVal) {
+        var prompt = rawPrompt.trim();
+        var q = prompt.toLowerCase();
+        var arch = 'custom', subj = subjectVal, cam = [0, 8, 18];
+        var params = [{ id: 'speed', label: 'Speed', type: 'range', min: 0.2, max: 3.0, step: 0.1, value: 1.0 }, { id: 'scale', label: 'Scale', type: 'range', min: 0.6, max: 1.6, step: 0.1, value: 1.0 }];
+
+        if (/\b(heart|chamber|cardiac|atrium|ventricle|aorta|circulation)\b/.test(q)) {
+          arch = 'heart'; subj = 'Biology'; cam = [0, 3, 15];
+          params = [{ id: 'bpm', label: 'Heart Rate (BPM)', type: 'range', min: 45, max: 160, step: 1, value: 78 }, { id: 'pulse', label: 'Amplitude', type: 'range', min: 0.04, max: 0.2, step: 0.01, value: 0.11 }, { id: 'cutaway', label: 'Opacity', type: 'range', min: 0.35, max: 1.0, step: 0.05, value: 0.9 }];
+        } else if (/\b(eye|retina|cornea|vision)\b/.test(q)) { arch = 'eye'; subj = 'Biology'; params = [{ id: 'power', label: 'Speed', type: 'range', min: 0.2, max: 2.5, step: 0.1, value: 1.0 }]; }
+        else if (/\b(neuron|axon|nerve)\b/.test(q)) { arch = 'neuron'; subj = 'Biology'; params = [{ id: 'speed', label: 'Impulse Speed', type: 'range', min: 0.3, max: 3.0, step: 0.1, value: 1.2 }]; }
+        else if (/\b(nephron|kidney)\b/.test(q)) { arch = 'nephron'; subj = 'Biology'; params = [{ id: 'speed', label: 'Flow Rate', type: 'range', min: 0.3, max: 2.5, step: 0.1, value: 1.0 }]; }
+        else if (/\b(leaf|photosynthesis|chloroplast)\b/.test(q)) { arch = 'leaf'; subj = 'Biology'; params = [{ id: 'speed', label: 'Light Intensity', type: 'range', min: 0.3, max: 2.5, step: 0.1, value: 1.1 }]; }
+        else if (/\b(solenoid|electromagnet|coil)\b/.test(q)) { arch = 'solenoid'; subj = 'Physics'; params = [{ id: 'strength', label: 'Current', type: 'range', min: 0.5, max: 2.5, step: 0.1, value: 1.3 }, { id: 'loops', label: 'Loops', type: 'range', min: 4, max: 12, step: 2, value: 8 }]; }
+        else if (/\b(prism|spectrum)\b/.test(q)) { arch = 'prism'; subj = 'Physics'; params = [{ id: 'ri', label: 'Refractive Index', type: 'range', min: 1.3, max: 1.9, step: 0.05, value: 1.5 }]; }
+        else if (/\b(lens|refraction)\b/.test(q)) { arch = 'lens'; subj = 'Physics'; params = [{ id: 'ri', label: 'Refractive Index', type: 'range', min: 1.3, max: 1.9, step: 0.05, value: 1.5 }]; }
+        else if (/\b(benzene|aromatic)\b/.test(q)) { arch = 'benzene'; subj = 'Chemistry'; params = [{ id: 'spin', label: 'Rotation', type: 'range', min: 0, max: 2.5, step: 0.1, value: 0.8 }]; }
+        else if (/\b(surface|paraboloid|plot)\b/.test(q)) { arch = 'surface'; subj = 'Mathematics'; params = [{ id: 'freq', label: 'Wave Speed', type: 'range', min: 0.4, max: 3.0, step: 0.2, value: 1.5 }]; }
+
+        var topic = {
+          id: 'gen-' + Date.now(),
+          subject: subj,
+          classes: [String(classVal)],
+          chapter: 'Synthesized 3D',
+          title: prompt,
+          archetype: arch,
+          summary: 'Generated 3D simulation for "' + prompt + '" (Class ' + classVal + ' ' + subj + ').',
+          formulas: ['Interactive 3D Model'],
+          notes: 'Suraj Coaching Centre Any-Topic Synthesizer.',
+          camera: cam,
+          params: params
+        };
+        ALL_TOPICS.unshift(topic);
+        switchMode('lab');
+        selectSubject(subj);
+        selectTopic(topic);
+        showToast('Generated 3D: ' + prompt);
+      }
+
+      // =====================================================================
+      // 4. STANDALONE HTML EXPORTER (ZERO LITERAL '<' IN JS)
+      // =====================================================================
+      function buildStandaloneHTMLForTopic(topic) {
+        var title = escapeHtml(topic.title || '3D Simulation');
+        var subj = escapeHtml(topic.subject || 'Science');
+        var isHeart = topic.archetype === 'heart';
+        var sceneCode = isHeart
+          ? [
+              'var root=new THREE.Group();root.rotation.z=-0.24;scene.add(root);',
+              'var rv=new THREE.Mesh(new THREE.ConeGeometry(1.75,3.7,28),new THREE.MeshStandardMaterial({color:0x2563eb}));rv.rotation.x=Math.PI;rv.position.set(-1.05,-1.55,0.12);',
+              'var lv=new THREE.Mesh(new THREE.ConeGeometry(1.95,4.2,32),new THREE.MeshStandardMaterial({color:0xdc2626}));lv.rotation.x=Math.PI;lv.position.set(1.05,-1.75,0);',
+              'root.add(rv,lv);',
+              'function update(t){var s=1-0.1*Math.abs(Math.sin(t*3.8));rv.scale.set(s,s,s);lv.scale.set(s,s,s);root.rotation.y=Math.sin(t*0.5)*0.35;}'
+            ].join('\n')
+          : [
+              'var grp=new THREE.Group();scene.add(grp);',
+              'var core=new THREE.Mesh(new THREE.TorusKnotGeometry(1.5,0.4,72,12),new THREE.MeshStandardMaterial({color:0x38bdf8}));grp.add(core);',
+              'function update(t){grp.rotation.y=t*0.6;core.rotation.x=t*0.4;}'
+            ].join('\n');
+
+        return [
+          tag('!DOCTYPE html'),
+          tag('html lang="en"') + tag('head') + tag('meta charset="UTF-8"') + tag('meta name="viewport" content="width=device-width,initial-scale=1.0"'),
+          tag('title') + title + ' — Suraj Coaching Centre' + tag('/title'),
+          tag('style') + 'body{margin:0;overflow:hidden;background:#090e1a;color:#f8fafc;font-family:system-ui,sans-serif}#hud{position:fixed;top:12px;left:12px;background:rgba(17,24,39,0.92);border:1px solid #334155;border-radius:12px;padding:10px 14px;font-size:13px}' + tag('/style'),
+          tag('/head') + tag('body'),
+          tag('div id="hud"') + tag('b') + title + tag('/b') + tag('br') + tag('small') + subj + tag('/small') + tag('/div'),
+          tag('script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"') + tag('/script'),
+          tag('script'),
+          'var scene=new THREE.Scene();scene.background=new THREE.Color(0x090e1a);',
+          'var camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,500);camera.position.set(0,5,15);camera.lookAt(0,0,0);',
+          'var renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);',
+          'scene.add(new THREE.HemisphereLight(0xe0f2fe,0x0f172a,0.95));var dl=new THREE.DirectionalLight(0xffffff,1.15);dl.position.set(14,22,16);scene.add(dl);',
+          sceneCode,
+          'var t=0;function animate(){requestAnimationFrame(animate);t+=0.016;update(t);renderer.render(scene,camera);}animate();',
+          'window.addEventListener("resize",function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});',
+          tag('/script'),
+          tag('/body'),
+          tag('/html')
+        ].join('\n');
+      }
+
+      // =====================================================================
+      // 5. VAULT PERSISTENCE (INDEXEDDB + LOCALSTORAGE FALLBACK)
+      // =====================================================================
+      function openVaultDB() {
+        return new Promise(function (resolve, reject) {
+          try {
+            if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+            var req = indexedDB.open(VAULT_DB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              var db = e.target.result;
+              if (!db.objectStoreNames.contains(VAULT_STORE)) db.createObjectStore(VAULT_STORE, { keyPath: 'id' });
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { reject(req.error); };
+          } catch (err) { reject(err); }
+        });
+      }
+
+      function readLS() {
+        try { var r = localStorage.getItem(VAULT_LS_KEY); var a = r ? JSON.parse(r) : []; return Array.isArray(a) ? a : []; }
+        catch (_e) { return []; }
+      }
+
+      function writeLS(arr) {
+        try { localStorage.setItem(VAULT_LS_KEY, JSON.stringify(arr)); }
+        catch (_e) { setStatusError('localStorage quota reached; export JSON backup.'); }
+      }
+
+      async function loadVault() {
+        try {
+          var db = await openVaultDB();
+          var list = await new Promise(function (resolve, reject) {
+            var tx = db.transaction(VAULT_STORE, 'readonly');
+            var req = tx.objectStore(VAULT_STORE).getAll();
+            req.onsuccess = function () { resolve(req.result || []); };
+            req.onerror = function () { reject(req.error); };
+          });
+          if (!list.length) {
+            var legacyItems = readLS();
+            if (legacyItems.length) {
+              var writeTx = db.transaction(VAULT_STORE, 'readwrite');
+              legacyItems.forEach(function (item) {
+                if (item && item.id && typeof item.html === 'string') writeTx.objectStore(VAULT_STORE).put(item);
+              });
+              await new Promise(function (resolve, reject) {
+                writeTx.oncomplete = resolve;
+                writeTx.onerror = function () { reject(writeTx.error); };
+              });
+              list = legacyItems;
+            }
+          }
+          vaultItems = list.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+          storageBackend = 'IndexedDB';
+        } catch (_e) {
+          vaultItems = readLS();
+          storageBackend = 'localStorage';
+        }
+        updateStatusBar();
+      }
+
+      async function saveVaultItem(item) {
+        vaultItems = [item].concat(vaultItems.filter(function (x) { return x.id !== item.id; }));
+        try {
+          var db = await openVaultDB();
+          await new Promise(function (resolve, reject) {
+            var tx = db.transaction(VAULT_STORE, 'readwrite');
+            tx.objectStore(VAULT_STORE).put(item);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+          storageBackend = 'IndexedDB';
+        } catch (_e) {
+          storageBackend = 'localStorage';
+          writeLS(vaultItems);
+          setStatusError('Using localStorage fallback. Export a JSON backup regularly.');
+        }
+        updateStatusBar();
+      }
+
+      async function deleteVaultItem(id) {
+        vaultItems = vaultItems.filter(function (x) { return x.id !== id; });
+        try {
+          var db = await openVaultDB();
+          await new Promise(function (resolve, reject) {
+            var tx = db.transaction(VAULT_STORE, 'readwrite');
+            tx.objectStore(VAULT_STORE).delete(id);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        } catch (_e) { writeLS(vaultItems); }
+        updateStatusBar();
+      }
+
+      function runHtmlInFrame(iframeEl, htmlText, labelEl) {
+        if (activeBlobUrl) { try { URL.revokeObjectURL(activeBlobUrl); } catch (_e) {} activeBlobUrl = null; }
+        try {
+          iframeEl.removeAttribute('src');
+          iframeEl.srcdoc = htmlText;
+          if (labelEl) labelEl.textContent = 'Sandboxed Runner (srcdoc)';
+        } catch (_e) {
+          var blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+          activeBlobUrl = URL.createObjectURL(blob);
+          iframeEl.removeAttribute('srcdoc');
+          iframeEl.src = activeBlobUrl;
+          if (labelEl) labelEl.textContent = 'Sandboxed Runner (Blob)';
+        }
+      }
+
+      function selectVaultItem(id) {
+        var item = vaultItems.find(function (x) { return x.id === id; });
+        if (!item) {
+          activeVaultId = null;
+          document.getElementById('vault-active-title').textContent = 'Select or Import an HTML Simulation';
+          document.getElementById('vault-active-badge').textContent = 'No File';
+          document.getElementById('vault-empty-state').classList.remove('hidden');
+          renderVaultList();
+          return;
+        }
+        activeVaultId = item.id;
+        document.getElementById('vault-active-title').textContent = item.title || item.filename;
+        document.getElementById('vault-active-badge').textContent = 'Class ' + (item.classLevel || '10') + ' • ' + (item.subject || 'General');
+        document.getElementById('vault-empty-state').classList.add('hidden');
+        document.getElementById('vault-edit-title').value = item.title || '';
+        document.getElementById('vault-edit-filename').value = item.filename || 'simulation.html';
+        document.getElementById('vault-edit-class').value = item.classLevel || '10';
+        document.getElementById('vault-edit-subject').value = item.subject || 'General';
+        document.getElementById('vault-edit-html').value = item.html || '';
+        runHtmlInFrame(document.getElementById('vault-iframe'), item.html || '', document.getElementById('vault-runner-mode'));
+        renderVaultList();
+      }
+
+      function renderVaultList() {
+        var q = (document.getElementById('vault-search').value || '').trim().toLowerCase();
+        var filtered = vaultItems.filter(function (it) {
+          var okCls = activeClass === 'all' || String(it.classLevel) === activeClass;
+          var okQ = !q || String(it.title || '').toLowerCase().indexOf(q) !== -1 || String(it.filename || '').toLowerCase().indexOf(q) !== -1;
+          return okCls && okQ;
+        });
+        var box = document.getElementById('vault-items-list');
+        if (!filtered.length) {
+          box.innerHTML = tag('div class="p-4 text-center text-xs text-slate-400 bg-[#090e1a]/70 rounded-xl border border-slate-800"') + 'No HTML files in Vault yet.' + tag('/div');
+          return;
+        }
+        box.innerHTML = filtered.map(function (it) {
+          var on = it.id === activeVaultId;
+          var kb = ((it.html ? it.html.length : 0) / 1024).toFixed(1);
+          return tag('button type="button" data-vid="' + escapeHtml(it.id) + '" class="v-row w-full text-left p-3 rounded-xl border transition ' + (on ? 'bg-emerald-500/15 border-emerald-400 text-white' : 'bg-[#090e1a]/75 border-slate-800 text-slate-300 hover:border-slate-700') + '"') +
+            tag('div class="flex justify-between text-[10px] font-bold text-emerald-300 mb-0.5"') + tag('span') + 'Class ' + escapeHtml(it.classLevel || '10') + ' • ' + escapeHtml(it.subject || 'General') + tag('/span') + tag('span class="font-mono text-slate-400"') + kb + ' KB' + tag('/span') + tag('/div') +
+            tag('div class="text-xs font-extrabold truncate"') + escapeHtml(it.title || it.filename) + tag('/div') +
+            tag('div class="text-[11px] text-slate-400 truncate"') + escapeHtml(it.filename || 'simulation.html') + tag('/div') + tag('/button');
+        }).join('');
+        box.querySelectorAll('.v-row').forEach(function (b) { b.addEventListener('click', function () { selectVaultItem(b.getAttribute('data-vid')); }); });
+      }
+
+      async function importHtmlFiles(fileList) {
+        var files = Array.prototype.slice.call(fileList || []).filter(function (f) { return /\.html?$/i.test(f.name) || f.type === 'text/html'; });
+        if (!files.length) { showToast('Select valid .html or .htm files'); return; }
+        var cls = document.getElementById('vault-import-class').value;
+        var subj = document.getElementById('vault-import-subject').value;
+        var re = new RegExp(LT + 'title[^' + GT + ']*' + GT + '([^' + LT + ']+)' + LT + '/title' + GT, 'i');
+        var lastId = null;
+        for (var i = 0; i < files.length; i++) {
+          var f = files[i], txt = await f.text(), m = txt.match(re);
+          var item = { id: 'html-' + Date.now() + '-' + i, filename: f.name, title: (m && m[1].trim()) || f.name.replace(/\.html?$/i, ''), classLevel: cls, subject: subj, updatedAt: Date.now() + i, html: txt };
+          await saveVaultItem(item);
+          lastId = item.id;
+        }
+        switchMode('vault');
+        if (lastId) selectVaultItem(lastId);
+        showToast('Imported ' + files.length + ' HTML file(s)');
+      }
+
+      function triggerDownload(filename, content, mime) {
+        var blob = new Blob([content], { type: mime || 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      // =====================================================================
+      // 6. MODE SWITCHER, LAB RENDERING & THREE.JS ENGINE
+      // =====================================================================
+      function switchMode(mode) {
+        activeMode = mode;
+        var isVault = mode === 'vault';
+        document.getElementById('lab-view').classList.toggle('hidden', isVault);
+        document.getElementById('vault-view').classList.toggle('hidden', !isVault);
+        document.getElementById('mode-lab').className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition ' + (!isVault ? 'bg-sky-400 text-slate-950' : 'text-slate-300 hover:text-white');
+        document.getElementById('mode-vault').className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 ' + (isVault ? 'bg-emerald-500 text-slate-950' : 'text-emerald-300 hover:text-emerald-200');
+        if (isVault) renderVaultList();
+        else { renderLabTopicCards(); scheduleStageResize(); }
+      }
+
+      function selectSubject(subj) {
+        activeSubject = subj;
+        document.getElementById('sidebar-subject-heading').textContent = subj + ' Topics';
+        document.querySelectorAll('.subj-btn').forEach(function (b) {
+          var on = b.getAttribute('data-subject') === subj;
+          b.className = 'subj-btn px-2.5 py-1 rounded-lg text-xs font-bold transition ' + (on ? 'bg-sky-500 text-slate-950' : 'text-slate-300 hover:text-white');
+        });
+        renderLabTopicCards();
+        var list = ALL_TOPICS.filter(function (t) { return t.subject === subj && (activeClass === 'all' || t.classes.indexOf(activeClass) !== -1); });
+        if ((!activeTopic || activeTopic.subject !== subj) && list.length) selectTopic(list[0]);
+      }
+
+      function renderLabTopicCards() {
+        var list = ALL_TOPICS.filter(function (t) { return t.subject === activeSubject && (activeClass === 'all' || t.classes.indexOf(activeClass) !== -1); });
+        document.getElementById('sidebar-topic-count').textContent = String(list.length);
+        var box = document.getElementById('lab-topic-list');
+        if (!list.length) {
+          box.innerHTML = tag('div class="p-3 text-xs text-slate-400 bg-[#090e1a]/60 rounded-xl border border-slate-800"') + 'No topics for this filter.' + tag('/div');
+          return;
+        }
+        box.innerHTML = list.map(function (t) {
+          var sel = activeTopic && activeTopic.id === t.id;
+          return tag('button type="button" data-tid="' + t.id + '" class="t-card w-full text-left p-3 rounded-xl border transition ' + (sel ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-[#090e1a]/75 border-slate-800 text-slate-300 hover:border-slate-700') + '"') +
+            tag('div class="flex justify-between text-[10px] font-bold text-sky-300 mb-0.5"') + tag('span') + escapeHtml(t.chapter) + tag('/span') + tag('span') + 'Class ' + t.classes.join('/') + tag('/span') + tag('/div') +
+            tag('div class="text-xs font-extrabold leading-snug"') + escapeHtml(t.title) + tag('/div') + tag('/button');
+        }).join('');
+        box.querySelectorAll('.t-card').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var found = ALL_TOPICS.find(function (x) { return x.id === b.getAttribute('data-tid'); });
+            if (found) selectTopic(found);
+          });
+        });
+      }
+
+      function resetCameraToTopic(topic) {
+        panOffset.x = 0; panOffset.y = 0; panOffset.z = 0;
+        if (topic && topic.camera && threeReady) {
+          var sp = new THREE.Spherical().setFromVector3(new THREE.Vector3(topic.camera[0], topic.camera[1], topic.camera[2]));
+          camTarget.theta = sp.theta;
+          camTarget.phi = Math.max(0.1, Math.min(Math.PI - 0.1, sp.phi));
+          camTarget.radius = sp.radius;
+        }
+      }
+
+      function selectTopic(topic) {
+        activeTopic = topic;
+        activeParams = {};
+        (topic.params || []).forEach(function (pr) { activeParams[pr.id] = pr.value; });
+        document.getElementById('lab-badge').textContent = topic.subject;
+        document.getElementById('lab-class-tag').textContent = 'Class ' + (topic.classes || ['8–12']).join('/');
+        document.getElementById('lab-archetype').textContent = topic.archetype || '3D';
+        document.getElementById('lab-title').textContent = topic.title;
+        document.getElementById('lab-summary').textContent = topic.summary || '';
+        document.getElementById('lab-notes').textContent = topic.notes || '';
+        document.getElementById('lab-formulas').innerHTML = (topic.formulas || []).map(function (f) { return tag('li class="bg-[#111827] px-2.5 py-1 rounded-lg border border-slate-800"') + escapeHtml(f) + tag('/li'); }).join('');
+
+        var ctrl = document.getElementById('lab-controls');
+        ctrl.innerHTML = '';
+        (topic.params || []).forEach(function (pr) {
+          var card = document.createElement('div');
+          card.className = 'bg-[#090e1a]/80 border border-slate-800 rounded-xl p-2.5';
+          card.innerHTML = tag('div class="flex justify-between text-xs mb-1"') + tag('span class="font-semibold text-slate-200"') + escapeHtml(pr.label) + tag('/span') + tag('span class="font-mono text-sky-400 font-bold"') + activeParams[pr.id] + tag('/span') + tag('/div') +
+            tag('input type="range" min="' + pr.min + '" max="' + pr.max + '" step="' + pr.step + '" value="' + activeParams[pr.id] + '" class="w-full accent-sky-400 cursor-pointer"');
+          var inp = card.querySelector('input');
+          inp.addEventListener('input', function () { activeParams[pr.id] = parseFloat(inp.value); card.querySelector('span:last-child').textContent = activeParams[pr.id]; buildSceneForTopic(activeTopic); });
+          ctrl.appendChild(card);
+        });
+        resetCameraToTopic(topic);
+        renderLabTopicCards();
+        buildSceneForTopic(topic);
+      }
+
+      function initThreeEngine(onDone) {
+        function finish() {
+          if (!window.THREE) {
+            use2DFallback = true;
+            var fallback = document.getElementById('fallback-2d-canvas');
+            fallback.classList.remove('hidden');
+            lastStageSize.w = 0; lastStageSize.h = 0; resizeStage();
+            updateStatusBar(); onDone(); return;
+          }
+          try {
+            var wrap = document.getElementById('stage-canvas-wrap');
+            var w = Math.max(280, wrap.clientWidth || 640), h = Math.max(360, wrap.clientHeight || 400);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(w, h, false);
+            renderer.setClearColor(0x090e1a, 1);
+            if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
+            lastStageSize.w = w; lastStageSize.h = h;
+            renderer.domElement.style.display = 'block';
+            renderer.domElement.style.width = '100%';
+            renderer.domElement.style.height = '100%';
+            renderer.domElement.style.position = 'absolute';
+            renderer.domElement.style.inset = '0';
+            wrap.appendChild(renderer.domElement);
+            scene = new THREE.Scene(); scene.background = new THREE.Color(0x090e1a);
+            camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 600);
+            camera.position.set(0, 16, 28);
+            camera.lookAt(0, 0, 0);
+            scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.95));
+            var dl = new THREE.DirectionalLight(0xffffff, 1.15); dl.position.set(16, 24, 18); scene.add(dl);
+            scene.add(new THREE.GridHelper(28, 28, 0x334155, 0x1e293b));
+            simGroup = new THREE.Group(); scene.add(simGroup);
+            attachPointerControls(renderer.domElement);
+            threeReady = true;
+            renderer.render(scene, camera);
+          } catch (err) {
+            use2DFallback = true;
+            var fallback = document.getElementById('fallback-2d-canvas');
+            fallback.classList.remove('hidden');
+            lastStageSize.w = 0; lastStageSize.h = 0; resizeStage();
+            setStatusError('3D engine unavailable; using 2D compatibility view. ' + err.message);
+          }
+          updateStatusBar(); onDone();
+        }
+        if (window.THREE) finish();
+        else {
+          var done = false;
+          function finishOnce() { if (done) return; done = true; finish(); }
+          var s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+          s.onload = finishOnce; s.onerror = finishOnce;
+          document.head.appendChild(s);
+          setTimeout(finishOnce, 5000);
+        }
+      }
+
+      function attachPointerControls(el) {
+        el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        el.addEventListener('mousedown', function (e) { dragging = true; dragButton = e.button; lastX = e.clientX; lastY = e.clientY; });
+        window.addEventListener('mouseup', function () { dragging = false; });
+        window.addEventListener('mousemove', function (e) {
+          if (!dragging) return;
+          var dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
+          if (dragButton === 2) { panOffset.x -= dx * 0.025; panOffset.y += dy * 0.025; }
+          else { camTarget.theta -= dx * 0.008; camTarget.phi = Math.max(0.1, Math.min(Math.PI - 0.1, camTarget.phi - dy * 0.008)); }
+        });
+        el.addEventListener('wheel', function (e) { e.preventDefault(); camTarget.radius = Math.max(4, Math.min(90, camTarget.radius * (e.deltaY < 0 ? 0.9 : 1.1))); }, { passive: false });
+        el.addEventListener('touchstart', function (e) {
+          if (e.cancelable) e.preventDefault();
+          if (e.touches.length === 1) { dragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; }
+          else if (e.touches.length === 2) pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }, { passive: false });
+        el.addEventListener('touchmove', function (e) {
+          if (e.cancelable) e.preventDefault();
+          if (e.touches.length === 1 && dragging) {
+            var dx = e.touches[0].clientX - lastX, dy = e.touches[0].clientY - lastY; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+            camTarget.theta -= dx * 0.008; camTarget.phi = Math.max(0.1, Math.min(Math.PI - 0.1, camTarget.phi - dy * 0.008));
+          } else if (e.touches.length === 2 && pinchDist > 0) {
+            var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            if (d > 0) camTarget.radius = Math.max(4, Math.min(90, camTarget.radius * (pinchDist / d))); pinchDist = d;
+          }
+        }, { passive: false });
+        el.addEventListener('touchend', function () { dragging = false; pinchDist = 0; });
+      }
+
+      function resizeStage() {
+        var wrap = document.getElementById('stage-canvas-wrap');
+        if (!wrap) return;
+        var w = wrap.clientWidth || 0, h = wrap.clientHeight || 0;
+        if (w <= 0 || h <= 0 || (w === lastStageSize.w && h === lastStageSize.h)) return;
+        lastStageSize.w = w; lastStageSize.h = h;
+        if (threeReady && renderer && camera) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(Math.max(1, Math.floor(w)), Math.max(1, Math.floor(h)), false);
+        }
+        else if (use2DFallback) { var c = document.getElementById('fallback-2d-canvas'); c.width = w; c.height = h; }
+      }
+
+      function scheduleStageResize() {
+        if (resizeRafId) cancelAnimationFrame(resizeRafId);
+        clearTimeout(resizeTimerId);
+        resizeTimerId = setTimeout(function () { resizeRafId = requestAnimationFrame(function () { resizeRafId = 0; resizeStage(); }); }, 60);
+      }
+
+      function updateCalloutLabels() {
+        var layer = document.getElementById('labels-layer');
+        if (!showLabels || !threeReady) { layer.style.display = 'none'; return; }
+        layer.style.display = 'block';
+        var wrap = document.getElementById('stage-canvas-wrap'), w = wrap.clientWidth, h = wrap.clientHeight, p = new THREE.Vector3();
+        calloutAnchors.forEach(function (item) {
+          item.target.getWorldPosition(p); p.project(camera);
+          if (p.z > 1) { item.el.style.opacity = '0'; return; }
+          item.el.style.left = ((p.x * 0.5 + 0.5) * w) + 'px';
+          item.el.style.top = ((-p.y * 0.5 + 0.5) * h - 6) + 'px';
+          item.el.style.opacity = '1';
+        });
+      }
+
+      function draw2DFallback() {
+        var canvas = document.getElementById('fallback-2d-canvas');
+        if (!canvas || !use2DFallback) return;
+        var w = canvas.width, h = canvas.height;
+        if (!w || !h) return;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#090e1a'; ctx.fillRect(0, 0, w, h);
+        var cx = w / 2, cy = h / 2;
+        var title = (activeTopic && activeTopic.title) || '3D Science & Math Lab';
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 18px Inter, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText(title, cx, 34);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '12px Inter, sans-serif';
+        ctx.fillText('2D compatibility view • WebGL is unavailable on this device/browser', cx, h - 22);
+        var t = clockTime;
+        var kind = activeTopic && activeTopic.archetype;
+        ctx.save(); ctx.translate(cx, cy);
+        if (kind === 'orbital' || kind === 'atom') {
+          [48, 82, 116].forEach(function (r, i) {
+            ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.48, -0.35, 0, Math.PI * 2);
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.stroke();
+            var a = t * (1.4 - i * 0.3);
+            ctx.beginPath(); ctx.arc(Math.cos(a) * r, Math.sin(a) * r * 0.48, kind === 'atom' ? 6 : 8, 0, Math.PI * 2);
+            ctx.fillStyle = ['#94a3b8', '#fcd34d', '#38bdf8'][i]; ctx.fill();
+          });
+          ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2);
+          ctx.fillStyle = kind === 'atom' ? '#ef4444' : '#fbbf24'; ctx.fill();
+        } else if (kind === 'pendulum') {
+          var a = Math.sin(t * 1.5) * 0.55;
+          ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, -80); ctx.lineTo(0, 55);
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 4; ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 70, 22, 0, Math.PI * 2); ctx.fillStyle = '#38bdf8'; ctx.fill();
+          ctx.beginPath(); ctx.arc(0, -80, 6, 0, Math.PI * 2); ctx.fillStyle = '#f8fafc'; ctx.fill();
+        } else if (kind === 'projectile') {
+          ctx.beginPath();
+          for (var i = 0; i <= 100; i++) {
+            var x = -140 + i * 2.8, y = 95 - 0.009 * (x + 140) * (x + 140);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+          var bx = -140 + ((t * 95) % 280), by = 95 - 0.009 * (bx + 140) * (bx + 140);
+          ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fillStyle = '#f59e0b'; ctx.fill();
+        } else {
+          var pulse = 1 + Math.sin(t * 3) * 0.08;
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, 0, 64 * pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#090e1a'; ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.fillText(activeTopic ? activeTopic.subject : 'SCIENCE', 0, 5);
+        }
+        ctx.restore();
+      }
+
+      function animateLoop() {
+        requestAnimationFrame(animateLoop);
+        if (activeMode !== 'lab') return;
+        if (isPlaying) { clockTime += 0.016; if (activeAnimFn) activeAnimFn(clockTime); if (autoOrbit) camTarget.theta += 0.005; }
+        if (use2DFallback) draw2DFallback();
+        if (threeReady) {
+          camSpherical.theta += (camTarget.theta - camSpherical.theta) * 0.14;
+          camSpherical.phi += (camTarget.phi - camSpherical.phi) * 0.14;
+          camSpherical.radius += (camTarget.radius - camSpherical.radius) * 0.14;
+          camera.position.setFromSpherical(new THREE.Spherical(camSpherical.radius, camSpherical.phi, camSpherical.theta));
+          camera.position.x += panOffset.x; camera.position.y += panOffset.y;
+          camera.lookAt(panOffset.x, panOffset.y, panOffset.z);
+          try {
+            updateCalloutLabels();
+            renderer.render(scene, camera);
+          } catch (renderErr) {
+            console.error('3D render failed:', renderErr);
+            threeReady = false;
+            use2DFallback = true;
+            if (renderer && renderer.domElement) renderer.domElement.style.display = 'none';
+            var fallbackCanvas = document.getElementById('fallback-2d-canvas');
+            fallbackCanvas.classList.remove('hidden');
+            lastStageSize.w = 0; lastStageSize.h = 0; resizeStage();
+            updateStatusBar();
+            setStatusError('3D rendering failed; switched to 2D view. ' + (renderErr.message || renderErr));
+          }
+        }
+      }
+
+      // =====================================================================
+      // 7. EVENT BINDINGS (MODE, VAULT, DRAWER, EXPORT)
+      // =====================================================================
+      document.getElementById('mode-lab').addEventListener('click', function () { switchMode('lab'); });
+      document.getElementById('mode-vault').addEventListener('click', function () { switchMode('vault'); });
+      document.querySelectorAll('.subj-btn').forEach(function (b) { b.addEventListener('click', function () { selectSubject(b.getAttribute('data-subject')); }); });
+      document.querySelectorAll('.class-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          activeClass = b.getAttribute('data-class');
+          document.querySelectorAll('.class-btn').forEach(function (x) { x.className = 'class-btn px-2 py-0.5 rounded-lg font-bold transition ' + (x === b ? 'bg-indigo-500 text-white' : 'text-slate-400 hover:text-white'); });
+          if (activeMode === 'vault') renderVaultList(); else renderLabTopicCards();
+        });
+      });
+
+      document.getElementById('btn-generate-topic').addEventListener('click', function () {
+        var inp = document.getElementById('gen-topic-input'), v = inp.value.trim();
+        if (!v) { showToast('Enter a Class 8–12 topic'); return; }
+        generateAny3DTopic(v, document.getElementById('gen-class-select').value, document.getElementById('gen-subject-select').value);
+        inp.value = '';
+      });
+      document.getElementById('gen-topic-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('btn-generate-topic').click(); });
+
+      document.getElementById('btn-lab-play').addEventListener('click', function (e) { isPlaying = !isPlaying; e.target.textContent = isPlaying ? 'Pause' : 'Play'; });
+      document.getElementById('btn-lab-autoorbit').addEventListener('click', function (e) { autoOrbit = !autoOrbit; e.target.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold ' + (autoOrbit ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-300'); });
+      document.getElementById('btn-lab-labels').addEventListener('click', function () { showLabels = !showLabels; updateCalloutLabels(); });
+      document.getElementById('btn-lab-reset').addEventListener('click', function () { resetCameraToTopic(activeTopic); });
+
+      async function saveActiveTopicToVault() {
+        var t = activeTopic || BUILTIN_TOPICS[0];
+        var html = buildStandaloneHTMLForTopic(t);
+        var slug = (t.title || 'simulation').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        var item = { id: 'html-' + Date.now(), title: t.title, filename: slug + '_3d.html', classLevel: (t.classes && t.classes[0]) || '10', subject: t.subject || 'Physics', updatedAt: Date.now(), html: html };
+        await saveVaultItem(item);
+        switchMode('vault');
+        selectVaultItem(item.id);
+        showToast('Saved "' + t.title + '" to this app');
+      }
+      document.getElementById('btn-save-topic-vault').addEventListener('click', saveActiveTopicToVault);
+      document.getElementById('btn-empty-save-lab').addEventListener('click', saveActiveTopicToVault);
+      // Optional export control: this button is intentionally absent in the simplified UI.
+      var exportTopicButton = document.getElementById('btn-export-topic-html');
+      if (exportTopicButton) exportTopicButton.addEventListener('click', function () {
+        var t = activeTopic || BUILTIN_TOPICS[0];
+        var slug = (t.title || 'simulation').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        triggerDownload(slug + '_3d.html', buildStandaloneHTMLForTopic(t), 'text/html;charset=utf-8');
+        showToast('Exported ' + slug + '_3d.html');
+      });
+
+      // Make & Run HTML Drawer
+      function openDrawer(item) {
+        drawerEditingId = item ? item.id : null;
+        var base = item || activeTopic || BUILTIN_TOPICS[0];
+        document.getElementById('drawer-title').value = base.title || 'Custom HTML';
+        document.getElementById('drawer-filename').value = base.filename || 'simulation.html';
+        var code = item ? (item.html || '') : buildStandaloneHTMLForTopic(base);
+        document.getElementById('drawer-textarea').value = code;
+        runHtmlInFrame(document.getElementById('drawer-iframe'), code);
+        document.getElementById('html-drawer').classList.remove('hidden');
+      }
+      // Drawer launcher is optional in the import/save-focused layout.
+      var openDrawerButton = document.getElementById('btn-open-drawer');
+      if (openDrawerButton) openDrawerButton.addEventListener('click', function () { openDrawer(null); });
+      document.getElementById('btn-drawer-close').addEventListener('click', function () { document.getElementById('html-drawer').classList.add('hidden'); });
+      document.getElementById('btn-drawer-run').addEventListener('click', function () { runHtmlInFrame(document.getElementById('drawer-iframe'), document.getElementById('drawer-textarea').value); });
+      document.getElementById('btn-drawer-export').addEventListener('click', function () {
+        var fn = (document.getElementById('drawer-filename').value || 'simulation.html').trim();
+        if (!/\.html?$/i.test(fn)) fn += '.html';
+        triggerDownload(fn, document.getElementById('drawer-textarea').value, 'text/html;charset=utf-8');
+      });
+      document.getElementById('btn-drawer-save').addEventListener('click', async function () {
+        var fn = (document.getElementById('drawer-filename').value || 'simulation.html').trim();
+        if (!/\.html?$/i.test(fn)) fn += '.html';
+        var existing = drawerEditingId && vaultItems.find(function (x) { return x.id === drawerEditingId; });
+        var item = { id: existing ? existing.id : ('html-' + Date.now()), title: (document.getElementById('drawer-title').value || 'Custom HTML').trim(), filename: fn, classLevel: existing ? existing.classLevel : document.getElementById('vault-import-class').value, subject: existing ? existing.subject : document.getElementById('vault-import-subject').value, updatedAt: Date.now(), html: document.getElementById('drawer-textarea').value };
+        await saveVaultItem(item);
+        document.getElementById('html-drawer').classList.add('hidden');
+        switchMode('vault'); selectVaultItem(item.id);
+        showToast('Saved to Vault');
+      });
+
+      // Vault Controls
+      var vFileInput = document.getElementById('vault-file-input');
+      document.getElementById('btn-import-device').addEventListener('click', function () { vFileInput.click(); });
+      document.getElementById('btn-vault-pick').addEventListener('click', function () { vFileInput.click(); });
+      document.getElementById('btn-empty-import').addEventListener('click', function () { vFileInput.click(); });
+      vFileInput.addEventListener('change', function (e) { importHtmlFiles(e.target.files); e.target.value = ''; });
+      var vDz = document.getElementById('vault-dropzone');
+      ['dragenter', 'dragover'].forEach(function (ev) { vDz.addEventListener(ev, function (e) { e.preventDefault(); vDz.classList.add('border-emerald-300'); }); });
+      ['dragleave', 'drop'].forEach(function (ev) { vDz.addEventListener(ev, function (e) { e.preventDefault(); vDz.classList.remove('border-emerald-300'); }); });
+      vDz.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) importHtmlFiles(e.dataTransfer.files); });
+      document.getElementById('vault-search').addEventListener('input', renderVaultList);
+
+      document.getElementById('btn-vault-run').addEventListener('click', function () {
+        var it = vaultItems.find(function (x) { return x.id === activeVaultId; });
+        if (it) runHtmlInFrame(document.getElementById('vault-iframe'), it.html || '', document.getElementById('vault-runner-mode'));
+      });
+      document.getElementById('btn-vault-edit').addEventListener('click', function () {
+        var p = document.getElementById('vault-editor-panel');
+        var open = p.classList.contains('hidden');
+        p.classList.toggle('hidden', !open); p.classList.toggle('flex', open);
+      });
+      document.getElementById('btn-vault-new').addEventListener('click', function () {
+        activeVaultId = null;
+        document.getElementById('vault-edit-title').value = '';
+        document.getElementById('vault-edit-filename').value = 'simulation.html';
+        document.getElementById('vault-edit-html').value = '';
+        var p = document.getElementById('vault-editor-panel');
+        p.classList.remove('hidden'); p.classList.add('flex');
+      });
+      document.getElementById('btn-vault-close-editor').addEventListener('click', function () {
+        var p = document.getElementById('vault-editor-panel');
+        p.classList.add('hidden'); p.classList.remove('flex');
+      });
+      document.getElementById('btn-vault-run-editor').addEventListener('click', function () {
+        document.getElementById('vault-empty-state').classList.add('hidden');
+        runHtmlInFrame(document.getElementById('vault-iframe'), document.getElementById('vault-edit-html').value, document.getElementById('vault-runner-mode'));
+      });
+      document.getElementById('btn-vault-save-entry').addEventListener('click', async function () {
+        var html = document.getElementById('vault-edit-html').value;
+        if (!html.trim()) { showToast('HTML cannot be empty'); return; }
+        var fn = (document.getElementById('vault-edit-filename').value || 'simulation.html').trim();
+        if (!/\.html?$/i.test(fn)) fn += '.html';
+        var item = { id: 'html-' + Date.now(), title: (document.getElementById('vault-edit-title').value || fn.replace(/\.html?$/i, '')).trim(), filename: fn, classLevel: document.getElementById('vault-edit-class').value, subject: document.getElementById('vault-edit-subject').value, updatedAt: Date.now(), html: html };
+        await saveVaultItem(item); selectVaultItem(item.id); showToast('Saved to Vault');
+      });
+      document.getElementById('btn-vault-duplicate').addEventListener('click', async function () {
+        var it = vaultItems.find(function (x) { return x.id === activeVaultId; }); if (!it) return;
+        var copy = { id: 'html-' + Date.now(), title: (it.title || it.filename) + ' (Copy)', filename: 'copy_' + (it.filename || 'simulation.html'), classLevel: it.classLevel, subject: it.subject, updatedAt: Date.now(), html: it.html };
+        await saveVaultItem(copy); selectVaultItem(copy.id); showToast('Duplicated');
+      });
+      document.getElementById('btn-vault-export').addEventListener('click', function () {
+        var it = vaultItems.find(function (x) { return x.id === activeVaultId; }); if (!it) return;
+        triggerDownload(it.filename || 'simulation.html', it.html || '', 'text/html;charset=utf-8');
+      });
+      document.getElementById('btn-vault-delete').addEventListener('click', async function () {
+        if (!activeVaultId) return;
+        await deleteVaultItem(activeVaultId); selectVaultItem(vaultItems.length ? vaultItems[0].id : null); showToast('Deleted');
+      });
+      document.getElementById('btn-vault-backup').addEventListener('click', function () {
+        triggerDownload('suraj_html_vault_backup.json', JSON.stringify({ exportedAt: new Date().toISOString(), items: vaultItems }, null, 2), 'application/json');
+      });
+      var rInput = document.getElementById('vault-restore-input');
+      document.getElementById('btn-vault-restore').addEventListener('click', function () { rInput.click(); });
+      rInput.addEventListener('change', async function (e) {
+        var f = e.target.files && e.target.files[0]; if (!f) return;
+        try {
+          var parsed = JSON.parse(await f.text()), arr = Array.isArray(parsed) ? parsed : (parsed && parsed.items);
+          if (!Array.isArray(arr)) throw new Error('Invalid JSON');
+          for (var i = 0; i < arr.length; i++) {
+            var it = arr[i];
+            if (it && typeof it.html === 'string') await saveVaultItem({ id: it.id || ('html-' + Date.now() + '-' + i), title: it.title || 'Restored', filename: it.filename || 'restored.html', classLevel: String(it.classLevel || '10'), subject: it.subject || 'General', updatedAt: Date.now() + i, html: it.html });
+          }
+          renderVaultList(); if (vaultItems.length) selectVaultItem(vaultItems[0].id); showToast('Restored ' + arr.length + ' file(s)');
+        } catch (err) { setStatusError('Restore failed: ' + err.message); }
+        e.target.value = '';
+      });
+
+      // Keep the 3D renderer and overlay canvas in sync with the actual viewport.
+      var stageObserver = null;
+      if (window.ResizeObserver) {
+        stageObserver = new ResizeObserver(function () { scheduleStageResize(); });
+        stageObserver.observe(document.getElementById('stage-canvas-wrap'));
+      }
+      window.addEventListener('resize', scheduleStageResize);
+      window.addEventListener('orientationchange', scheduleStageResize);
+      window.addEventListener('error', function (e) {
+        var m = (e && e.message) || '';
+        if (m.indexOf('ResizeObserver loop completed with undelivered notifications') !== -1 || m.indexOf('ResizeObserver loop limit exceeded') !== -1) return;
+        if (m) setStatusError(m);
+      });
+
+      loadVault().then(function () {
+        renderVaultList();
+        if (vaultItems.length) selectVaultItem(vaultItems[0].id);
+        initThreeEngine(function () {
+          selectSubject('Physics');
+          selectTopic(BUILTIN_TOPICS[0]);
+          animateLoop();
+          scheduleStageResize();
+        });
+      }).catch(function (err) {
+        setStatusError('Startup failed: ' + (err && err.message ? err.message : err));
+      });
+    })();
+  </script>
 </body>
 </html>
