@@ -1659,6 +1659,9 @@ background: #090e1a;
         setStatusError('Startup failed: ' + (err && err.message ? err.message : err));
       });
     })();
-  </script>
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.register('/service-worker.js');
+}
+</script>
 </body>
 </html>
